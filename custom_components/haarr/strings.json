@@ -62,10 +62,18 @@
       "init": {
         "title": "Options",
         "data": {
-          "status_interval": "Status and health refresh"
+          "status_interval": "Status and health refresh",
+          "unadded_interval": "Unadded indexers refresh",
+          "languages": "Languages",
+          "exclude_adult": "Exclude adult indexers",
+          "include_semi_private": "Include semi-private indexers"
         },
         "data_description": {
-          "status_interval": "Minutes between two reads of the version and the health checks."
+          "status_interval": "Minutes between two reads of the version, the health checks and the indexers.",
+          "unadded_interval": "Hours between two reads of the public indexers not added yet (the full list of definitions is large).",
+          "languages": "Keep the indexers whose language starts with one of these codes. Leave empty to keep every language.",
+          "exclude_adult": "Leave out the indexers that have an adult category (6000-6999).",
+          "include_semi_private": "Also list the semi-private indexers, not only the public ones."
         }
       }
     }
@@ -75,6 +83,21 @@
       "options": {
         "prowlarr": "Prowlarr",
         "sonarr": "Sonarr"
+      }
+    },
+    "languages": {
+      "options": {
+        "fr": "French",
+        "en": "English",
+        "de": "German",
+        "es": "Spanish",
+        "it": "Italian",
+        "nl": "Dutch",
+        "pt": "Portuguese",
+        "ru": "Russian",
+        "pl": "Polish",
+        "ja": "Japanese",
+        "zh": "Chinese"
       }
     }
   },
@@ -89,9 +112,39 @@
         }
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      },
+      "test_all_indexers": {
+        "name": "Test all indexers"
+      },
+      "sync_applications": {
+        "name": "Sync applications"
+      }
+    },
     "sensor": {
       "version": {
         "name": "Version"
+      },
+      "unadded_indexers": {
+        "name": "Public indexers not added",
+        "state_attributes": {
+          "indexers": {
+            "name": "Indexers"
+          }
+        }
+      },
+      "active_indexers": {
+        "name": "Active indexers"
+      },
+      "failing_indexers": {
+        "name": "Failing indexers",
+        "state_attributes": {
+          "indexers": {
+            "name": "Indexers"
+          }
+        }
       }
     }
   },
@@ -101,7 +154,43 @@
       "description": "{name} reports: {message}\n\nFix it in the application; this repair disappears at the next check."
     }
   },
+  "services": {
+    "get_unadded_indexers": {
+      "name": "Get unadded indexers",
+      "description": "Reads Prowlarr now and returns the public indexers not added yet, with optional filters.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Prowlarr",
+          "description": "The Prowlarr application to read."
+        },
+        "languages": {
+          "name": "Languages",
+          "description": "Language codes to keep (default: the options of the application)."
+        },
+        "exclude_adult": {
+          "name": "Exclude adult indexers",
+          "description": "Leave out the indexers with an adult category."
+        },
+        "include_semi_private": {
+          "name": "Include semi-private indexers",
+          "description": "Also list the semi-private indexers."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "action_failed": {
+      "message": "{name} could not do it: {error}"
+    },
+    "entry_not_found": {
+      "message": "No HAarr application with the id {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "{name} is not loaded."
+    },
+    "wrong_entry_app": {
+      "message": "{name} is not a {app} application."
+    },
     "invalid_auth": {
       "message": "{name} refused the API key."
     },

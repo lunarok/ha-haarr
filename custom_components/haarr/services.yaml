@@ -1,0 +1,21 @@
+get_unadded_indexers:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: haarr
+    languages:
+      required: false
+      example: "fr, en"
+      selector:
+        text:
+          multiple: true
+    exclude_adult:
+      required: false
+      selector:
+        boolean:
+    include_semi_private:
+      required: false
+      selector:
+        boolean:

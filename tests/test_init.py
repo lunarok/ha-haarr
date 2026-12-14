@@ -27,7 +27,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.haarr.const import DOMAIN
 
-from .conftest import API_KEY, URLS, mock_status
+from .conftest import API_KEY, URLS, mock_prowlarr, mock_status
 
 
 async def test_setup_component(hass: HomeAssistant) -> None:
@@ -44,7 +44,7 @@ async def test_setup_unload_and_entities(
 ) -> None:
     entry = make_entry("prowlarr")
     entry.add_to_hass(hass)
-    mock_status(aioclient_mock, "prowlarr")
+    mock_prowlarr(aioclient_mock)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
@@ -164,3 +164,28 @@ async def test_diagnostics(
     assert diag["app_type"] == "sonarr"
     status = diag["coordinators"]["status"]
     assert status["data"]["status"]["version"] == "4.0.20.3014"
+
+
+async def test_diagnostics_prowlarr_hides_indexer_settings(
+    hass: HomeAssistant,
+    hass_client,
+    aioclient_mock: AiohttpClientMocker,
+    make_entry: Callable[..., MockConfigEntry],
+) -> None:
+    entry = make_entry("prowlarr")
+    entry.add_to_hass(hass)
+    mock_prowlarr(aioclient_mock)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    diag = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+    assert "secret-indexer-key" not in str(diag)
+    indexers = diag["coordinators"]["indexers"]["data"]
+    assert indexers["indexers"][0] == {
+        "id": 1,
+        "name": "Already Added",
+        "definitionName": "alreadyadded",
+        "enable": True,
+        "privacy": "public",
+    }
+    assert len(diag["coordinators"]["unadded"]["data"]) == 3

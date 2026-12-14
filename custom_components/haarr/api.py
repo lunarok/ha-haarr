@@ -38,6 +38,11 @@ class ArrNotFoundError(ArrError):
 class ArrResponseError(ArrError):
     """The application answered with an unexpected error or payload."""
 
+    def __init__(self, message: str, status: int | None = None) -> None:
+        """Initialise the error with the HTTP status, if any."""
+        super().__init__(message)
+        self.status = status
+
 
 class WrongApplicationError(ArrError):
     """The address answers for another application."""
@@ -68,6 +73,13 @@ def parse_version(version: str) -> tuple[int, ...]:
     return tuple(
         int(part) for part in re.findall(r"\d+", version.split("-", maxsplit=1)[0])
     )
+
+
+def _as_list(value: Any) -> list[dict[str, Any]]:
+    """Return a JSON list of objects, or an empty list."""
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, dict)]
 
 
 class ArrClient:
@@ -103,6 +115,7 @@ class ArrClient:
         params: dict[str, Any] | None = None,
         json: Any = None,
         request_timeout: float | None = None,
+        accept_statuses: tuple[int, ...] = (),
     ) -> Any:
         """Send a request and return the decoded JSON body."""
         try:
@@ -120,8 +133,13 @@ class ArrClient:
                     raise ArrAuthError("The API key was refused")
                 if response.status == HTTPStatus.NOT_FOUND:
                     raise ArrNotFoundError(f"{path} was not found")
-                if response.status >= HTTPStatus.BAD_REQUEST:
-                    raise ArrResponseError(f"{path} answered HTTP {response.status}")
+                if (
+                    response.status >= HTTPStatus.BAD_REQUEST
+                    and response.status not in accept_statuses
+                ):
+                    raise ArrResponseError(
+                        f"{path} answered HTTP {response.status}", response.status
+                    )
                 if response.status == HTTPStatus.NO_CONTENT:
                     return None
                 try:
@@ -146,8 +164,7 @@ class ArrClient:
 
     async def async_get_health(self) -> list[dict[str, Any]]:
         """Return the problems reported by the application."""
-        health = await self.get("/health")
-        return health if isinstance(health, list) else []
+        return _as_list(await self.get("/health"))
 
     async def async_command(self, name: str, **body: Any) -> dict[str, Any]:
         """Queue a command (task) in the application."""
@@ -168,6 +185,35 @@ class ProwlarrClient(ArrClient):
 
     app_type = AppType.PROWLARR
     api_version = 1
+
+    async def async_get_indexers(self) -> list[dict[str, Any]]:
+        """Return the indexers added to Prowlarr."""
+        return _as_list(await self.get("/indexer"))
+
+    async def async_get_indexer_schema(self) -> list[dict[str, Any]]:
+        """Return every indexer definition known to Prowlarr."""
+        return _as_list(
+            await self.request("GET", "/indexer/schema", request_timeout=90)
+        )
+
+    async def async_get_indexer_status(self) -> list[dict[str, Any]]:
+        """Return the indexers disabled after failures."""
+        return _as_list(await self.get("/indexerstatus"))
+
+    async def async_test_all_indexers(self) -> list[dict[str, Any]]:
+        """Test every indexer; Prowlarr answers HTTP 400 when one fails."""
+        return _as_list(
+            await self.request(
+                "POST",
+                "/indexer/testall",
+                request_timeout=180,
+                accept_statuses=(HTTPStatus.BAD_REQUEST,),
+            )
+        )
+
+    async def async_sync_applications(self) -> dict[str, Any]:
+        """Push the indexers to the synchronised applications."""
+        return await self.async_command("ApplicationIndexerSync")
 
 
 class SonarrClient(ArrClient):

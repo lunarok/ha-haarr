@@ -25,6 +25,8 @@ TO_REDACT = {
 
 def _summary(data: Any) -> Any:
     """Return coordinator data as plain JSON-friendly values."""
+    if hasattr(data, "as_diagnostics"):
+        return data.as_diagnostics()
     if is_dataclass(data) and not isinstance(data, type):
         return asdict(data)
     return data

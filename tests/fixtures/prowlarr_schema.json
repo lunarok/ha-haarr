@@ -1,0 +1,216 @@
+[
+  {
+    "name": "Zeta Public",
+    "definitionName": "zetapublic",
+    "privacy": "public",
+    "language": "en-US",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://zeta.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "alpha public",
+    "definitionName": "alphapublic",
+    "privacy": "public",
+    "language": "fr-FR",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://alpha.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "Already Added",
+    "definitionName": "alreadyadded",
+    "privacy": "public",
+    "language": "en-US",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://added.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "Renamed Definition",
+    "definitionName": "renameddef",
+    "privacy": "public",
+    "language": "en-US",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://renamed.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "Private One",
+    "definitionName": "privateone",
+    "privacy": "private",
+    "language": "en-US",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://a.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "Semi One",
+    "definitionName": "semione",
+    "privacy": "semiPrivate",
+    "language": "en-US",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://semi.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "German One",
+    "definitionName": "germanone",
+    "privacy": "public",
+    "language": "de-DE",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://a.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "No Url",
+    "definitionName": "nourl",
+    "privacy": "public",
+    "language": "en-US",
+    "protocol": "torrent",
+    "indexerUrls": [],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "Adult One",
+    "definitionName": "adultone",
+    "privacy": "public",
+    "language": "en-US",
+    "protocol": "torrent",
+    "indexerUrls": [
+      "https://a.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        },
+        {
+          "id": 6000,
+          "name": "Cat 6000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  },
+  {
+    "name": "Usenet Index",
+    "definitionName": "usenetindex",
+    "privacy": "public",
+    "language": "en-US",
+    "protocol": "usenet",
+    "indexerUrls": [
+      "",
+      "https://usenet.example.com/"
+    ],
+    "capabilities": {
+      "categories": [
+        {
+          "id": 2000,
+          "name": "Cat 2000",
+          "subCategories": []
+        }
+      ]
+    },
+    "enable": false,
+    "fields": []
+  }
+]

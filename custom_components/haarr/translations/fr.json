@@ -62,10 +62,18 @@
       "init": {
         "title": "Options",
         "data": {
-          "status_interval": "Rafraîchissement de l'état et de la santé"
+          "status_interval": "Rafraîchissement de l'état et de la santé",
+          "unadded_interval": "Rafraîchissement des indexeurs non ajoutés",
+          "languages": "Langues",
+          "exclude_adult": "Exclure les indexeurs adultes",
+          "include_semi_private": "Inclure les indexeurs semi-privés"
         },
         "data_description": {
-          "status_interval": "Minutes entre deux lectures de la version et des contrôles de santé."
+          "status_interval": "Minutes entre deux lectures de la version, des contrôles de santé et des indexeurs.",
+          "unadded_interval": "Heures entre deux lectures des indexeurs publics non ajoutés (la liste complète des définitions est volumineuse).",
+          "languages": "Garder les indexeurs dont la langue commence par l'un de ces codes. Laisser vide pour toutes les langues.",
+          "exclude_adult": "Écarter les indexeurs qui ont une catégorie adulte (6000 à 6999).",
+          "include_semi_private": "Lister aussi les indexeurs semi-privés, pas seulement les publics."
         }
       }
     }
@@ -75,6 +83,21 @@
       "options": {
         "prowlarr": "Prowlarr",
         "sonarr": "Sonarr"
+      }
+    },
+    "languages": {
+      "options": {
+        "fr": "Français",
+        "en": "Anglais",
+        "de": "Allemand",
+        "es": "Espagnol",
+        "it": "Italien",
+        "nl": "Néerlandais",
+        "pt": "Portugais",
+        "ru": "Russe",
+        "pl": "Polonais",
+        "ja": "Japonais",
+        "zh": "Chinois"
       }
     }
   },
@@ -89,9 +112,39 @@
         }
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Relire"
+      },
+      "test_all_indexers": {
+        "name": "Tester tous les indexeurs"
+      },
+      "sync_applications": {
+        "name": "Synchroniser les applications"
+      }
+    },
     "sensor": {
       "version": {
         "name": "Version"
+      },
+      "unadded_indexers": {
+        "name": "Indexeurs publics non ajoutés",
+        "state_attributes": {
+          "indexers": {
+            "name": "Indexeurs"
+          }
+        }
+      },
+      "active_indexers": {
+        "name": "Indexeurs actifs"
+      },
+      "failing_indexers": {
+        "name": "Indexeurs en échec",
+        "state_attributes": {
+          "indexers": {
+            "name": "Indexeurs"
+          }
+        }
       }
     }
   },
@@ -101,7 +154,43 @@
       "description": "{name} signale : {message}\n\nCorrigez-le dans l'application ; cette réparation disparaît au contrôle suivant."
     }
   },
+  "services": {
+    "get_unadded_indexers": {
+      "name": "Lire les indexeurs non ajoutés",
+      "description": "Lit Prowlarr tout de suite et renvoie les indexeurs publics pas encore ajoutés, avec des filtres facultatifs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Prowlarr",
+          "description": "L'application Prowlarr à lire."
+        },
+        "languages": {
+          "name": "Langues",
+          "description": "Codes de langue à garder (par défaut : les options de l'application)."
+        },
+        "exclude_adult": {
+          "name": "Exclure les indexeurs adultes",
+          "description": "Écarter les indexeurs ayant une catégorie adulte."
+        },
+        "include_semi_private": {
+          "name": "Inclure les semi-privés",
+          "description": "Lister aussi les indexeurs semi-privés."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "action_failed": {
+      "message": "{name} n'a pas pu le faire : {error}"
+    },
+    "entry_not_found": {
+      "message": "Aucune application HAarr avec l'identifiant {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "{name} n'est pas chargé."
+    },
+    "wrong_entry_app": {
+      "message": "{name} n'est pas une application {app}."
+    },
     "invalid_auth": {
       "message": "{name} a refusé la clé d'API."
     },

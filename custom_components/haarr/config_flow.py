@@ -39,8 +39,14 @@ from .api import (
 from .const import (
     APP_NAMES,
     CONF_APP_TYPE,
+    CONF_EXCLUDE_ADULT,
+    CONF_INCLUDE_SEMI_PRIVATE,
+    CONF_LANGUAGES,
     CONF_STATUS_INTERVAL,
+    CONF_UNADDED_INTERVAL,
+    DEFAULT_LANGUAGES,
     DEFAULT_STATUS_INTERVAL,
+    DEFAULT_UNADDED_INTERVAL,
     DOMAIN,
     LOGGER,
     AppType,
@@ -198,6 +204,59 @@ class HaarrConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
+LANGUAGE_OPTIONS = ["fr", "en", "de", "es", "it", "nl", "pt", "ru", "pl", "ja", "zh"]
+
+
+def _minutes(maximum: int) -> NumberSelector:
+    return NumberSelector(
+        NumberSelectorConfig(
+            min=1,
+            max=maximum,
+            step=1,
+            unit_of_measurement="min",
+            mode=NumberSelectorMode.BOX,
+        )
+    )
+
+
+def _hours(maximum: int) -> NumberSelector:
+    return NumberSelector(
+        NumberSelectorConfig(
+            min=1,
+            max=maximum,
+            step=1,
+            unit_of_measurement="h",
+            mode=NumberSelectorMode.BOX,
+        )
+    )
+
+
+def options_schema(app_type: AppType) -> vol.Schema:
+    """Return the options of an application."""
+    fields: dict[Any, Any] = {
+        vol.Required(CONF_STATUS_INTERVAL, default=DEFAULT_STATUS_INTERVAL): _minutes(
+            1440
+        ),
+    }
+    if app_type is AppType.PROWLARR:
+        fields |= {
+            vol.Required(
+                CONF_UNADDED_INTERVAL, default=DEFAULT_UNADDED_INTERVAL
+            ): _hours(168),
+            vol.Required(CONF_LANGUAGES, default=DEFAULT_LANGUAGES): SelectSelector(
+                SelectSelectorConfig(
+                    options=LANGUAGE_OPTIONS,
+                    multiple=True,
+                    custom_value=True,
+                    translation_key=CONF_LANGUAGES,
+                )
+            ),
+            vol.Required(CONF_EXCLUDE_ADULT, default=True): bool,
+            vol.Required(CONF_INCLUDE_SEMI_PRIVATE, default=False): bool,
+        }
+    return vol.Schema(fields)
+
+
 class HaarrOptionsFlow(OptionsFlowWithReload):
     """Polling intervals and filters of an application."""
 
@@ -207,21 +266,7 @@ class HaarrOptionsFlow(OptionsFlowWithReload):
         """Show the options of the application."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
-        schema = vol.Schema(
-            {
-                vol.Required(
-                    CONF_STATUS_INTERVAL, default=DEFAULT_STATUS_INTERVAL
-                ): NumberSelector(
-                    NumberSelectorConfig(
-                        min=1,
-                        max=1440,
-                        step=1,
-                        unit_of_measurement="min",
-                        mode=NumberSelectorMode.BOX,
-                    )
-                ),
-            }
-        )
+        schema = options_schema(AppType(self.config_entry.data[CONF_APP_TYPE]))
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(

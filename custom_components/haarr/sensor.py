@@ -6,13 +6,18 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
+from homeassistant.components.sensor import (
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
 from . import HaarrConfigEntry
+from .const import MAX_ATTRIBUTE_ITEMS, AppType
 from .coordinator import HaarrCoordinator
 from .entity import HaarrEntity
 
@@ -35,6 +40,36 @@ VERSION = HaarrSensorEntityDescription(
     value_fn=lambda data: data.version,
 )
 
+PROWLARR_SENSORS: tuple[HaarrSensorEntityDescription, ...] = (
+    HaarrSensorEntityDescription(
+        key="unadded_indexers",
+        translation_key="unadded_indexers",
+        coordinator="unadded",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=len,
+        attributes_fn=lambda data: {"indexers": data[:MAX_ATTRIBUTE_ITEMS]},
+    ),
+    HaarrSensorEntityDescription(
+        key="active_indexers",
+        translation_key="active_indexers",
+        coordinator="indexers",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.active,
+    ),
+    HaarrSensorEntityDescription(
+        key="failing_indexers",
+        translation_key="failing_indexers",
+        coordinator="indexers",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: len(data.failing),
+        attributes_fn=lambda data: {"indexers": data.failing[:MAX_ATTRIBUTE_ITEMS]},
+    ),
+)
+
+APP_SENSORS: dict[AppType, tuple[HaarrSensorEntityDescription, ...]] = {
+    AppType.PROWLARR: PROWLARR_SENSORS,
+}
+
 
 def _coordinator(entry: HaarrConfigEntry, name: str) -> HaarrCoordinator:
     data = entry.runtime_data
@@ -47,7 +82,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensors of an application."""
-    descriptions = [VERSION]
+    descriptions = [VERSION, *APP_SENSORS.get(entry.runtime_data.app_type, ())]
     async_add_entities(
         HaarrSensor(_coordinator(entry, description.coordinator), description)
         for description in descriptions
@@ -58,6 +93,8 @@ class HaarrSensor(HaarrEntity[HaarrCoordinator], SensorEntity):
     """A sensor whose value is computed from coordinator data."""
 
     entity_description: HaarrSensorEntityDescription
+    # Lists for dashboards: not worth keeping in the recorder history.
+    _unrecorded_attributes = frozenset({"indexers", "series", "items"})
 
     @property
     def native_value(self) -> StateType:
