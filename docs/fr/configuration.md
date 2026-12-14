@@ -17,7 +17,7 @@ HAarr lit `/system/status` pour vérifier l'adresse avant d'enregistrer. Erreurs
 - **La clé d'API a été refusée** : recopiez la clé depuis l'application.
 - **L'adresse ne répond pas comme l'application choisie** : mauvais type d'application,
   port ou base d'URL (par exemple une adresse Sonarr choisie comme Prowlarr).
-- **Cette version est trop ancienne** : Prowlarr 1.0 et Sonarr 4.0 au minimum.
+- **Cette version est trop ancienne** : Prowlarr 1.0, Sonarr 4.0 et Radarr 5.0 au minimum.
 
 Une entrée est créée par application ; son nom est le nom d'instance réglé dans l'application.
 
@@ -49,11 +49,11 @@ Menu de l'entrée **Configurer**. L'enregistrement recharge l'entrée.
 | Exclure les indexeurs adultes | oui | Écarter les définitions ayant une catégorie entre 6000 et 6999. |
 | Inclure les indexeurs semi-privés | non | Lister aussi les définitions semi-privées. |
 
-### Sonarr
+### Sonarr et Radarr
 
 | Option | Par défaut | Description |
 |---|---|---|
-| Rafraîchissement du calendrier | 60 min | Séries et épisodes à venir. |
-| Horizon des séries à venir | 183 jours | Environ 6 mois. |
-| Période des épisodes à venir | 1 jour | Jours comptés par le capteur **Épisodes à venir**, à partir d'aujourd'hui. |
-| Éléments gardés dans les listes | 100 | Nombre maximal d'éléments dans chaque attribut de liste (séries à venir, recherchés, file d'attente). |
+| Rafraîchissement du calendrier | 60 min | Séries et épisodes, ou films et sorties à venir. |
+| Horizon des sorties à venir | 183 jours | Environ 6 mois. |
+| Période des épisodes ou sorties à venir | 1 jour | Jours comptés par le capteur **Épisodes à venir** (Sonarr) ou **Sorties à venir** (Radarr), à partir d'aujourd'hui. |
+| Éléments gardés dans les listes | 100 | Nombre maximal d'éléments dans chaque attribut de liste (à venir, recherchés ou manquants, file d'attente). |

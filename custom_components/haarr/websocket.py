@@ -17,6 +17,7 @@ import voluptuous as vol
 
 from .const import DOMAIN, AppType
 from .issues import wiki_url
+from .radarr import upcoming_movies
 from .sonarr import upcoming_series
 
 if TYPE_CHECKING:
@@ -97,6 +98,24 @@ def _sonarr(entry: HaarrConfigEntry) -> dict[str, Any]:
     }
 
 
+def _radarr(entry: HaarrConfigEntry) -> dict[str, Any]:
+    coordinators = entry.runtime_data.coordinators
+    calendar = _data(coordinators["calendar"])
+    library = _data(coordinators["library"])
+    return {
+        "upcoming": upcoming_movies(calendar.future_releases, details=True)
+        if calendar
+        else None,
+        "upcoming_releases": calendar.upcoming_releases if calendar else None,
+        "wanted_total": library.wanted_total if library else None,
+        "wanted": library.wanted if library else None,
+        "queue_total": library.queue_total if library else None,
+        "queue": library.queue if library else None,
+        "movies_count": library.movies_count if library else None,
+        "disk_space": library.disk_space if library else None,
+    }
+
+
 def card_data(hass: HomeAssistant, entry: HaarrConfigEntry) -> dict[str, Any]:
     """Return everything the card shows for one application."""
     data = entry.runtime_data
@@ -123,6 +142,8 @@ def card_data(hass: HomeAssistant, entry: HaarrConfigEntry) -> dict[str, Any]:
         result["prowlarr"] = _prowlarr(entry)
     elif data.app_type is AppType.SONARR:
         result["sonarr"] = _sonarr(entry)
+    elif data.app_type is AppType.RADARR:
+        result["radarr"] = _radarr(entry)
     return result
 
 

@@ -46,5 +46,21 @@ matches, it has a site address and, unless disabled, it has no adult category.
 | RSS sync | `button` | Reads the RSS feeds of the indexers now. |
 | Free space *folder*, Free space *folder* (%) | `sensor`, disabled by default | One pair per root folder: free space (in GB) and free percentage of the disk that holds it. Created for the folders known when the entry loads. |
 
+## Radarr
+
+| Entity | Type | State and attributes |
+|---|---|---|
+| Upcoming movies | `sensor` | Movies with a release (in cinemas, digital or physical) from today to the horizon. Attribute `movies`: `title`, `year`, `release_type` (`cinema`, `digital` or `physical`), `date` (`YYYY-MM-DD`) of the next release, sorted by date. |
+| Upcoming releases | `sensor` | Releases from today over the period (1 day by default). |
+| Missing movies | `sensor` | Monitored movies already released but without a file. Attribute `movies`: `title`, `year`, sorted by title. |
+| Queue | `sensor` | Items in the download queue. Attribute `items`: `movie`, `year`, `title` (release), `progress` (%), `time_left`, `estimated_completion`, `status`. |
+| Movies | `sensor` | Movies in the library. |
+| Releases | `calendar` | One all-day event per release of a monitored movie, "Movie (2026) - digital". |
+| Search missing movies | `button` | Starts Radarr's search of every missing movie. |
+| RSS sync | `button` | Reads the RSS feeds of the indexers now. |
+| Free space *folder*, Free space *folder* (%) | `sensor`, disabled by default | As for Sonarr. |
+
+Radarr stores release days without a time: they are shown as whole days.
+
 List attributes are not stored in the recorder history. See also the
 [events](events.md) fired by HAarr.

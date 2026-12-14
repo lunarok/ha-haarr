@@ -119,6 +119,40 @@ export interface SonarrData {
   disk_space: DiskSpace[] | null;
 }
 
+export interface UpcomingMovie {
+  title: string;
+  year: number | null;
+  release_type: string;
+  date: string;
+  poster?: string | null;
+}
+
+export interface MovieQueueItem {
+  movie: string | null;
+  year: number | null;
+  title: string | null;
+  progress: number;
+  time_left: string | null;
+  estimated_completion: string | null;
+  status: string | null;
+}
+
+export interface MissingMovie {
+  title: string;
+  year: number | null;
+}
+
+export interface RadarrData {
+  upcoming: UpcomingMovie[] | null;
+  upcoming_releases: number | null;
+  wanted_total: number | null;
+  wanted: MissingMovie[] | null;
+  queue_total: number | null;
+  queue: MovieQueueItem[] | null;
+  movies_count: number | null;
+  disk_space: DiskSpace[] | null;
+}
+
 export interface CardData {
   entry_id: string;
   title: string;
@@ -130,4 +164,5 @@ export interface CardData {
   entities: Record<string, string>;
   prowlarr?: ProwlarrData;
   sonarr?: SonarrData;
+  radarr?: RadarrData;
 }

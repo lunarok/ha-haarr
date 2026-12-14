@@ -13,6 +13,7 @@ redémarrage ou un rechargement. Chaque événement porte `config_entry_id` et
 | `haarr_indexer_failed` | Un indexeur est désactivé après des échecs (Prowlarr). | `name`, `disabled_till`, `most_recent_failure`, `initial_failure` |
 | `haarr_health_issue` | L'application signale un nouvel avertissement ou une nouvelle erreur (après les contrôles ignorés et le délai des échecs d'indexeur). | `source`, `type`, `message` |
 | `haarr_download_completed` | Un élément quitte la file d'attente Sonarr et son épisode est importé. | `series`, `episode` (`S02E03`), `title` (épisode), `release` |
+| `haarr_download_completed` | Un élément quitte la file d'attente Radarr et son film est importé. | `movie`, `year`, `release` |
 
 L'événement de téléchargement n'est vérifié que si toute la file tient dans les
 éléments lus (option *Éléments gardés dans les listes*, 100 par défaut).

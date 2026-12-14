@@ -172,9 +172,51 @@ SONARR_SENSORS: tuple[HaarrSensorEntityDescription, ...] = (
     ),
 )
 
+RADARR_SENSORS: tuple[HaarrSensorEntityDescription, ...] = (
+    HaarrSensorEntityDescription(
+        key="upcoming_movies",
+        translation_key="upcoming_movies",
+        coordinator="calendar",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: len(data.movies),
+        attributes_fn=lambda data: {"movies": data.movies},
+    ),
+    HaarrSensorEntityDescription(
+        key="upcoming_releases",
+        translation_key="upcoming_releases",
+        coordinator="calendar",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.upcoming_releases,
+    ),
+    HaarrSensorEntityDescription(
+        key="wanted",
+        translation_key="wanted_movies",
+        coordinator="library",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.wanted_total,
+        attributes_fn=lambda data: {"movies": data.wanted},
+    ),
+    HaarrSensorEntityDescription(
+        key="queue",
+        translation_key="queue",
+        coordinator="library",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.queue_total,
+        attributes_fn=lambda data: {"items": data.queue},
+    ),
+    HaarrSensorEntityDescription(
+        key="movies",
+        translation_key="movies",
+        coordinator="library",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.movies_count,
+    ),
+)
+
 APP_SENSORS: dict[AppType, tuple[HaarrSensorEntityDescription, ...]] = {
     AppType.PROWLARR: PROWLARR_SENSORS,
     AppType.SONARR: SONARR_SENSORS,
+    AppType.RADARR: RADARR_SENSORS,
 }
 
 
@@ -194,7 +236,7 @@ async def async_setup_entry(
         HaarrSensor(_coordinator(entry, description.coordinator), description)
         for description in descriptions
     ]
-    if entry.runtime_data.app_type is AppType.SONARR:
+    if entry.runtime_data.app_type in (AppType.SONARR, AppType.RADARR):
         library = entry.runtime_data.coordinators["library"]
         for folder in library.data.disk_space:
             entities.extend(
@@ -209,7 +251,9 @@ class HaarrSensor(HaarrEntity[HaarrCoordinator], SensorEntity):
 
     entity_description: HaarrSensorEntityDescription
     # Lists for dashboards: not worth keeping in the recorder history.
-    _unrecorded_attributes = frozenset({"indexers", "series", "items", "applications"})
+    _unrecorded_attributes = frozenset(
+        {"indexers", "series", "movies", "items", "applications"}
+    )
 
     @property
     def native_value(self) -> StateType:
@@ -234,7 +278,7 @@ class HaarrSensor(HaarrEntity[HaarrCoordinator], SensorEntity):
 
 @dataclass(frozen=True, kw_only=True)
 class FreeSpaceSensorEntityDescription(SensorEntityDescription):
-    """Describe a free space sensor of a Sonarr root folder."""
+    """Describe a free space sensor of a root folder."""
 
     value_key: str
 
@@ -264,7 +308,7 @@ FREE_SPACE_SENSORS: tuple[FreeSpaceSensorEntityDescription, ...] = (
 
 
 class FreeSpaceSensor(HaarrEntity[HaarrCoordinator], SensorEntity):
-    """Free space of one Sonarr root folder, in bytes or in percent."""
+    """Free space of one root folder, in bytes or in percent."""
 
     entity_description: FreeSpaceSensorEntityDescription
 

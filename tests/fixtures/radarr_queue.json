@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "pageSize": 100,
+  "totalRecords": 1,
+  "records": [
+    {
+      "title": "Example.Movie.2026.1080p",
+      "size": 1000,
+      "sizeleft": 400,
+      "timeleft": "00:20:00",
+      "estimatedCompletionTime": "2026-12-14T12:20:00Z",
+      "status": "downloading",
+      "trackedDownloadState": "downloading",
+      "movie": {"title": "Example Movie", "year": 2026},
+      "id": 201,
+      "movieId": 1
+    }
+  ]
+}

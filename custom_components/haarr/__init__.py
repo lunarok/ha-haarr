@@ -1,4 +1,4 @@
-"""The HAarr integration: Prowlarr, Sonarr and other *arr applications."""
+"""The HAarr integration: Prowlarr, Sonarr, Radarr and other *arr applications."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from .const import (
 from .coordinator import HaarrCoordinator, StatusCoordinator
 from .issues import async_delete_health_issues
 from .prowlarr import IndexersCoordinator, UnaddedIndexersCoordinator
+from .radarr import MovieLibraryCoordinator, ReleaseCalendarCoordinator
 from .services import async_setup_services
 from .sonarr import CalendarCoordinator, LibraryCoordinator
 from .websocket import async_setup_websocket
@@ -98,11 +99,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaarrConfigEntry) -> boo
         coordinators["indexers"] = IndexersCoordinator(
             hass, entry, client, "indexers", status_interval
         )
-    elif app_type is AppType.SONARR:
-        coordinators["library"] = LibraryCoordinator(
+    elif app_type in (AppType.SONARR, AppType.RADARR):
+        library, calendar = (
+            (LibraryCoordinator, CalendarCoordinator)
+            if app_type is AppType.SONARR
+            else (MovieLibraryCoordinator, ReleaseCalendarCoordinator)
+        )
+        coordinators["library"] = library(
             hass, entry, client, "library", status_interval
         )
-        coordinators["calendar"] = CalendarCoordinator(
+        coordinators["calendar"] = calendar(
             hass,
             entry,
             client,

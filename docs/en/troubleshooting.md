@@ -38,7 +38,7 @@ the file to an [issue](https://github.com/lunarok/ha-haarr/issues).
 wanted, queue and series sensors and the calendar. You can run both side by side
 while you compare.
 
-**Radarr, Lidarr, Readarr?** Planned after Prowlarr and Sonarr; the code is built
+**Lidarr, Readarr?** Planned after Prowlarr, Sonarr and Radarr; the code is built
 to add them.
 
 **Is HAarr an official Servarr project?** No, it is not affiliated with the Servarr

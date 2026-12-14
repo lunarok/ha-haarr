@@ -17,7 +17,7 @@ HAarr reads `/system/status` to check the address before saving. Possible errors
 - **The API key was refused**: copy the key again from the application.
 - **The address does not answer as the chosen application**: wrong application type,
   port or URL base (for example a Sonarr address chosen as Prowlarr).
-- **This version is too old**: Prowlarr 1.0 and Sonarr 4.0 are the minimum.
+- **This version is too old**: Prowlarr 1.0, Sonarr 4.0 and Radarr 5.0 are the minimum.
 
 One entry is created per application; its name is the instance name set in the
 application.
@@ -50,11 +50,11 @@ Entry menu **Configure**. Saving reloads the entry.
 | Exclude adult indexers | on | Leave out the definitions with a category between 6000 and 6999. |
 | Include semi-private indexers | off | Also list the semi-private definitions. |
 
-### Sonarr
+### Sonarr and Radarr
 
 | Option | Default | Description |
 |---|---|---|
-| Calendar refresh | 60 min | Upcoming series and episodes. |
-| Upcoming series horizon | 183 days | About 6 months. |
-| Upcoming episodes period | 1 day | Days counted by the **Upcoming episodes** sensor, from today. |
-| Items kept in the lists | 100 | Most items in each list attribute (upcoming series, wanted, queue). |
+| Calendar refresh | 60 min | Upcoming series and episodes, or movies and releases. |
+| Upcoming horizon | 183 days | About 6 months. |
+| Upcoming episodes or releases period | 1 day | Days counted by the **Upcoming episodes** (Sonarr) or **Upcoming releases** (Radarr) sensor, from today. |
+| Items kept in the lists | 100 | Most items in each list attribute (upcoming, wanted or missing, queue). |

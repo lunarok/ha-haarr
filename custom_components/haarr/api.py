@@ -340,7 +340,55 @@ class SonarrClient(ArrClient):
         return await self.async_command("RssSync")
 
 
+class RadarrClient(ArrClient):
+    """Client for Radarr (API v3)."""
+
+    app_type = AppType.RADARR
+    api_version = 3
+
+    async def async_get_calendar(
+        self, start: datetime, end: datetime
+    ) -> list[dict[str, Any]]:
+        """Return the monitored movies with a release between two instants."""
+        return _as_list(
+            await self.get(
+                "/calendar", start=_iso(start), end=_iso(end), unmonitored="false"
+            )
+        )
+
+    async def async_get_movies(self) -> list[dict[str, Any]]:
+        """Return every movie of the library."""
+        return _as_list(await self.get("/movie"))
+
+    async def async_get_movie(self, movie_id: int) -> dict[str, Any]:
+        """Return one movie (``hasFile`` tells if it was imported)."""
+        return _as_dict(await self.get(f"/movie/{int(movie_id)}"))
+
+    async def async_get_queue(self, page_size: int) -> dict[str, Any]:
+        """Return the first page of the download queue."""
+        return _as_dict(
+            await self.get("/queue", page=1, pageSize=page_size, includeMovie="true")
+        )
+
+    async def async_get_root_folders(self) -> list[dict[str, Any]]:
+        """Return the root folders of the library and their free space."""
+        return _as_list(await self.get("/rootfolder"))
+
+    async def async_get_disk_space(self) -> list[dict[str, Any]]:
+        """Return the disks seen by Radarr, with their free and total space."""
+        return _as_list(await self.get("/diskspace"))
+
+    async def async_search_missing(self) -> dict[str, Any]:
+        """Search every missing movie."""
+        return await self.async_command("MissingMoviesSearch")
+
+    async def async_rss_sync(self) -> dict[str, Any]:
+        """Read the RSS feeds of the indexers now."""
+        return await self.async_command("RssSync")
+
+
 CLIENTS: dict[AppType, type[ArrClient]] = {
     AppType.PROWLARR: ProwlarrClient,
     AppType.SONARR: SonarrClient,
+    AppType.RADARR: RadarrClient,
 }

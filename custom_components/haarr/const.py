@@ -45,7 +45,7 @@ DEFAULT_LANGUAGES: Final = ["fr", "en"]
 CONF_EXCLUDE_ADULT: Final = "exclude_adult"
 CONF_INCLUDE_SEMI_PRIVATE: Final = "include_semi_private"
 
-# Sonarr options.
+# Sonarr and Radarr options.
 CONF_CALENDAR_INTERVAL: Final = "calendar_interval"
 DEFAULT_CALENDAR_INTERVAL: Final = 60  # minutes
 CONF_HORIZON_DAYS: Final = "horizon_days"
@@ -61,15 +61,18 @@ class AppType(StrEnum):
 
     PROWLARR = "prowlarr"
     SONARR = "sonarr"
+    RADARR = "radarr"
 
 
 APP_NAMES: Final[dict[AppType, str]] = {
     AppType.PROWLARR: "Prowlarr",
     AppType.SONARR: "Sonarr",
+    AppType.RADARR: "Radarr",
 }
 
 # Oldest supported version of each application.
 MIN_VERSIONS: Final[dict[AppType, tuple[int, ...]]] = {
     AppType.PROWLARR: (1, 0),
     AppType.SONARR: (4, 0),
+    AppType.RADARR: (5, 0),
 }

@@ -100,3 +100,50 @@ export const SONARR: CardData = {
     disk_space: [{ path: "/tv", free: 500e9, total: 2e12, free_percent: 25 }],
   },
 };
+
+export const RADARR: CardData = {
+  entry_id: "r1",
+  title: "Radarr",
+  app_type: "radarr",
+  url: "http://192.0.2.10:7878",
+  version: "5.28.0",
+  available: true,
+  health: [],
+  entities: {
+    "button.refresh": "button.radarr_refresh",
+    "button.search_missing": "button.radarr_search_missing",
+    "button.rss_sync": "button.radarr_rss_sync",
+  },
+  radarr: {
+    upcoming: [
+      {
+        title: "Example Movie",
+        year: 2026,
+        release_type: "digital",
+        date: "2026-12-16",
+        poster: "https://image.example.com/movie1.jpg",
+      },
+      { title: "Another Film", year: null, release_type: "cinema", date: "2027-01-20", poster: null },
+    ],
+    upcoming_releases: 1,
+    wanted_total: 2,
+    wanted: [
+      { title: "Example Movie", year: 2026 },
+      { title: "Zulu Classic", year: 1990 },
+    ],
+    queue_total: 1,
+    queue: [
+      {
+        movie: "Example Movie",
+        year: 2026,
+        title: "Example.Movie.2026.1080p",
+        progress: 60,
+        time_left: "00:20:00",
+        estimated_completion: "2026-12-16T12:20:00Z",
+        status: "downloading",
+      },
+    ],
+    movies_count: 5,
+    disk_space: [{ path: "/movies", free: 500e9, total: 2e12, free_percent: 25 }],
+  },
+};

@@ -205,7 +205,9 @@ def root_folder_space(
     return result
 
 
-async def _optional(name: str, coro: Awaitable[list[dict[str, Any]]]) -> list:
+async def optional_list(
+    name: str, coro: Awaitable[list[dict[str, Any]]]
+) -> list[dict[str, Any]]:
     """Return an optional list, or nothing if the application refuses it.
 
     Free space is a bonus for the card: it must never make the entry fail.
@@ -215,17 +217,18 @@ async def _optional(name: str, coro: Awaitable[list[dict[str, Any]]]) -> list:
     except ArrAuthError:
         raise
     except ArrError as err:
-        LOGGER.debug("Sonarr %s not available: %s", name, err)
+        LOGGER.debug("Optional %s not available: %s", name, err)
         return []
 
 
-async def _optional_dict(coro: Awaitable[dict[str, Any]]) -> dict[str, Any]:
+async def optional_dict(coro: Awaitable[dict[str, Any]]) -> dict[str, Any]:
+    """Return an optional object, or an empty one if the application refuses it."""
     try:
         return await coro
     except ArrAuthError:
         raise
     except ArrError as err:
-        LOGGER.debug("Sonarr episode not available: %s", err)
+        LOGGER.debug("Optional item not available: %s", err)
         return {}
 
 
@@ -271,8 +274,8 @@ class LibraryCoordinator(HaarrCoordinator[LibraryData]):
             self.client.async_get_wanted_missing(WANTED_PAGE_SIZE),
             self.client.async_get_queue(max_items),
             self.client.async_get_series(),
-            _optional("root folders", self.client.async_get_root_folders()),
-            _optional("disk space", self.client.async_get_disk_space()),
+            optional_list("root folders", self.client.async_get_root_folders()),
+            optional_list("disk space", self.client.async_get_disk_space()),
         )
         records = [r for r in queue.get("records") or [] if isinstance(r, dict)]
         data = LibraryData(
@@ -301,7 +304,7 @@ class LibraryCoordinator(HaarrCoordinator[LibraryData]):
         for record_id, download in previous.downloads.items():
             if record_id in data.downloads or download.get("episode_id") is None:
                 continue
-            episode = await _optional_dict(
+            episode = await optional_dict(
                 self.client.async_get_episode(download["episode_id"])
             )
             if episode.get("hasFile"):

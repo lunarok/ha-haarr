@@ -1,4 +1,4 @@
-// HAarr Lovelace card: one tab per *arr application (Prowlarr, Sonarr).
+// HAarr Lovelace card: one tab per *arr application (Prowlarr, Sonarr, Radarr).
 //
 // Loaded by the integration itself (no Lovelace resource to add). The lists
 // come from the `haarr/card_data` websocket command, read again whenever one
@@ -13,13 +13,14 @@ import {
   relativeDay,
   relativeTime,
 } from "./format";
-import { language, localize, type I18nKey } from "./i18n";
+import { TRANSLATIONS, language, localize, type I18nKey } from "./i18n";
 import type {
   CardData,
   HaarrCardConfig,
   HomeAssistant,
   ProwlarrData,
   SectionId,
+  RadarrData,
   SonarrData,
   UnaddedIndexer,
 } from "./types";
@@ -32,6 +33,7 @@ const DEFAULT_MAX_ITEMS = 10;
 export const APP_SECTIONS: Record<string, SectionId[]> = {
   prowlarr: ["indexers", "unadded", "health"],
   sonarr: ["upcoming", "queue", "wanted", "health"],
+  radarr: ["upcoming", "queue", "wanted", "health"],
 };
 export const ALL_SECTIONS: SectionId[] = [
   "indexers",
@@ -44,7 +46,13 @@ export const ALL_SECTIONS: SectionId[] = [
 const APP_ICONS: Record<string, string> = {
   prowlarr: "mdi:magnify-scan",
   sonarr: "mdi:television-classic",
+  radarr: "mdi:filmstrip",
 };
+
+/** `Title (2026)`, or the title alone when the year is unknown. */
+export function movieLabel(movie: { title: string; year: number | null }): string {
+  return movie.year ? `${movie.title} (${movie.year})` : movie.title;
+}
 
 /** Config entry ids of a card configuration (`entries`, or `entry`). */
 export function configEntries(config: HaarrCardConfig): string[] {
@@ -438,19 +446,7 @@ export class HaarrCard extends LitElement {
             `${data.entry_id}:upcoming`,
             items,
             (item) => html`<div class="row">
-              ${posters
-                ? item.poster
-                  ? html`<img
-                      class="poster"
-                      src=${item.poster}
-                      alt=""
-                      loading="lazy"
-                      @error=${(ev: Event) => {
-                        (ev.target as HTMLElement).style.visibility = "hidden";
-                      }}
-                    />`
-                  : html`<div class="poster none"><ha-icon icon="mdi:television"></ha-icon></div>`
-                : nothing}
+              ${posters ? this._poster(item.poster, "mdi:television") : nothing}
               <div class="main">
                 <div class="name">${item.series}</div>
                 <div class="sub">
@@ -487,17 +483,7 @@ export class HaarrCard extends LitElement {
                 <div class="name">
                   ${item.series ?? item.title}${item.episode ? html` ${item.episode}` : nothing}
                 </div>
-                <div class="bar" role="progressbar" aria-valuenow=${item.progress}
-                  aria-valuemin="0" aria-valuemax="100">
-                  <div style="width: ${Math.min(Math.max(item.progress, 0), 100)}%"></div>
-                </div>
-                <div class="sub">
-                  ${Math.round(item.progress)} %
-                  ${item.time_left
-                    ? html` · ${this._t("left", { time: duration(this._lang, item.time_left) })}`
-                    : nothing}
-                  ${item.status ? html` · ${item.status}` : nothing}
-                </div>
+                ${this._progress(item.progress, item.time_left, item.status)}
               </div>
             </div>`,
           )
@@ -535,10 +521,125 @@ export class HaarrCard extends LitElement {
     </section>`;
   }
 
+  // ---- Radarr --------------------------------------------------------------
+
+  private _radarrUpcoming(data: CardData, radarr: RadarrData): TemplateResult {
+    const items = radarr.upcoming ?? [];
+    const posters = this._config?.show_posters !== false;
+    return html`<section>
+      <h3>
+        ${this._t("upcoming_title")}
+        ${radarr.upcoming ? html`<span class="count">${items.length}</span>` : nothing}
+      </h3>
+      ${items.length
+        ? this._limited(
+            `${data.entry_id}:upcoming`,
+            items,
+            (item) => html`<div class="row">
+              ${posters ? this._poster(item.poster, "mdi:filmstrip") : nothing}
+              <div class="main">
+                <div class="name">${movieLabel(item)}</div>
+                <div class="sub">${this._releaseType(item.release_type)}</div>
+              </div>
+              <div class="side" title=${fullDate(this._lang, item.date)}>
+                ${relativeDay(this._lang, item.date)}
+              </div>
+            </div>`,
+          )
+        : this._empty("upcoming_movies_none")}
+    </section>`;
+  }
+
+  private _radarrQueue(data: CardData, radarr: RadarrData): TemplateResult {
+    const items = radarr.queue ?? [];
+    return html`<section>
+      <h3>
+        ${this._t("queue_title")}
+        ${radarr.queue_total !== null
+          ? html`<span class="count">${radarr.queue_total}</span>`
+          : nothing}
+      </h3>
+      ${items.length
+        ? this._limited(
+            `${data.entry_id}:queue`,
+            items,
+            (item) => html`<div class="row queue">
+              <div class="main">
+                <div class="name">
+                  ${item.movie ? movieLabel({ title: item.movie, year: item.year }) : item.title}
+                </div>
+                ${this._progress(item.progress, item.time_left, item.status)}
+              </div>
+            </div>`,
+          )
+        : this._empty("queue_none")}
+    </section>`;
+  }
+
+  private _radarrWanted(data: CardData, radarr: RadarrData): TemplateResult {
+    const items = radarr.wanted ?? [];
+    return html`<section>
+      <h3>
+        ${this._t("wanted_title")}
+        ${radarr.wanted_total !== null
+          ? html`<span class="count">${radarr.wanted_total}</span>`
+          : nothing}
+        <span class="spacer"></span>
+        ${items.length ? this._action(data, "search_missing", "search", "mdi:magnify") : nothing}
+      </h3>
+      ${items.length
+        ? this._limited(
+            `${data.entry_id}:wanted`,
+            items,
+            (item) => html`<div class="row">
+              <div class="main"><div class="name">${movieLabel(item)}</div></div>
+            </div>`,
+          )
+        : this._empty("wanted_movies_none")}
+    </section>`;
+  }
+
+  private _releaseType(type: string): string {
+    const key = `release_${type}` as I18nKey;
+    return key in TRANSLATIONS.en ? this._t(key) : type;
+  }
+
   // ---- Shared --------------------------------------------------------------
 
+  private _poster(url: string | null | undefined, icon: string): TemplateResult {
+    return url
+      ? html`<img
+          class="poster"
+          src=${url}
+          alt=""
+          loading="lazy"
+          @error=${(ev: Event) => {
+            (ev.target as HTMLElement).style.visibility = "hidden";
+          }}
+        />`
+      : html`<div class="poster none"><ha-icon .icon=${icon}></ha-icon></div>`;
+  }
+
+  private _progress(
+    progress: number,
+    timeLeft: string | null,
+    status: string | null,
+  ): TemplateResult {
+    return html`<div class="bar" role="progressbar" aria-valuenow=${progress}
+        aria-valuemin="0" aria-valuemax="100">
+        <div style="width: ${Math.min(Math.max(progress, 0), 100)}%"></div>
+      </div>
+      <div class="sub">
+        ${Math.round(progress)} %
+        ${timeLeft
+          ? html` · ${this._t("left", { time: duration(this._lang, timeLeft) })}`
+          : nothing}
+        ${status ? html` · ${status}` : nothing}
+      </div>`;
+  }
+
   private _health(data: CardData): TemplateResult {
-    const disks = data.sonarr?.disk_space ?? [];
+    const disks = data.sonarr?.disk_space ?? data.radarr?.disk_space ?? [];
     return html`<section class="footer">
       ${data.health.length
         ? data.health.map(
@@ -565,6 +666,11 @@ export class HaarrCard extends LitElement {
                   >· ${this._t("series_count", { count: data.sonarr.series_count })}</span
                 >`
               : nothing}
+            ${data.radarr?.movies_count != null
+              ? html`<span class="sub"
+                  >· ${this._t("movies_count", { count: data.radarr.movies_count })}</span
+                >`
+              : nothing}
           </div>`}
       ${disks.map(
         (disk) => html`<div class="disk">
@@ -588,16 +694,20 @@ export class HaarrCard extends LitElement {
   private _renderSection(section: SectionId, data: CardData): TemplateResult | typeof nothing {
     const prowlarr = data.prowlarr;
     const sonarr = data.sonarr;
+    const radarr = data.radarr;
     switch (section) {
       case "indexers":
         return prowlarr ? this._prowlarrIndexers(data, prowlarr) : nothing;
       case "unadded":
         return prowlarr ? this._prowlarrUnadded(data, prowlarr) : nothing;
       case "upcoming":
+        if (radarr) return this._radarrUpcoming(data, radarr);
         return sonarr ? this._sonarrUpcoming(data, sonarr) : nothing;
       case "queue":
+        if (radarr) return this._radarrQueue(data, radarr);
         return sonarr ? this._sonarrQueue(data, sonarr) : nothing;
       case "wanted":
+        if (radarr) return this._radarrWanted(data, radarr);
         return sonarr ? this._sonarrWanted(data, sonarr) : nothing;
       case "health":
         return this._health(data);
@@ -624,7 +734,7 @@ export class HaarrCard extends LitElement {
         ${data.app_type === "prowlarr"
           ? this._action(data, "test_all_indexers", "test_all", "mdi:check-network-outline")
           : nothing}
-        ${data.app_type === "sonarr"
+        ${data.app_type === "sonarr" || data.app_type === "radarr"
           ? this._action(data, "rss_sync", "rss_sync", "mdi:rss")
           : nothing}
         ${this._action(data, "refresh", "refresh", "mdi:refresh")}
@@ -971,7 +1081,8 @@ if (!customElements.get("haarr-card")) {
   cards.push({
     type: "haarr-card",
     name: "HAarr",
-    description: "Prowlarr and Sonarr: indexers, upcoming episodes, downloads, missing.",
+    description:
+      "Prowlarr, Sonarr and Radarr: indexers, upcoming episodes and movies, downloads, missing.",
     preview: false,
     documentationURL: "https://github.com/lunarok/ha-haarr/blob/main/docs/en/card.md",
   });

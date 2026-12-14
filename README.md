@@ -4,8 +4,8 @@
 
 <img src="docs/brand/icon.svg" alt="HAarr icon" width="96" align="right">
 
-Home Assistant custom integration for the *arr applications: **Prowlarr** and
-**Sonarr** today, built so that Radarr, Lidarr and Readarr can be added later.
+Home Assistant custom integration for the *arr applications: **Prowlarr**,
+**Sonarr** and **Radarr** today, built so that Lidarr and Readarr can be added later.
 
 HAarr is not affiliated with, nor endorsed by, the Servarr projects.
 
@@ -33,14 +33,23 @@ HAarr is not affiliated with, nor endorsed by, the Servarr projects.
 - Free space of each root folder (disabled by default).
 - Action `haarr.get_upcoming`.
 
-**Both**: action `haarr.run_command` (allowed commands only) and events for new
+**Radarr**
+
+- Upcoming movies over 6 months with their next release (in cinemas, digital or
+  physical), upcoming releases, missing movies, download queue with progress,
+  number of movies, calendar of the releases.
+- Health with repairs, buttons to search the missing movies and sync RSS.
+- Free space of each root folder (disabled by default).
+- Action `haarr.get_upcoming`.
+
+**All**: action `haarr.run_command` (allowed commands only) and events for new
 public indexers, failing indexers, health issues and completed downloads.
 
 **Lovelace card**
 
 - A built-in card with one tab per application: indexers, public indexers not
-  added, upcoming series with posters, downloads, missing episodes, health and free
-  space. Nothing to install: search for **HAarr** in **Add card**.
+  added, upcoming series and movies with posters, downloads, missing episodes and
+  movies, health and free space. Nothing to install: search for **HAarr** in **Add card**.
 
 Everything is configured from the UI, and every text is available in English and
 French.
@@ -48,7 +57,7 @@ French.
 ## Requirements
 
 - Home Assistant 2026.10 or later.
-- Prowlarr 1.0 or later, Sonarr 4.0 or later, and their API key.
+- Prowlarr 1.0 or later, Sonarr 4.0 or later, Radarr 5.0 or later, and their API key.
 
 ## Installation (HACS)
 

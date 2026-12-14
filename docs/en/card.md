@@ -2,7 +2,8 @@
 
 🇫🇷 [Version française](../fr/card.md)
 
-HAarr comes with its own Lovelace card: one tab per application (Prowlarr, Sonarr),
+HAarr comes with its own Lovelace card: one tab per application (Prowlarr, Sonarr,
+Radarr),
 with the full lists read straight from the integration.
 
 There is **nothing to install**: the integration serves the card and loads it on
@@ -37,7 +38,7 @@ address (`…#config_entry=<id>`).
 | `title` | none | Title above the tabs. |
 | `sections` | all | Sections shown, in this order: `indexers`, `unadded`, `upcoming`, `queue`, `wanted`, `health`. Each tab keeps the ones of its application. |
 | `max_items` | `10` | Rows shown per list before "Show more". |
-| `show_posters` | `true` | Show the series posters (Sonarr). |
+| `show_posters` | `true` | Show the series and movie posters (Sonarr, Radarr). |
 
 ## What each tab shows
 
@@ -59,8 +60,16 @@ address (`…#config_entry=<id>`).
   button.
 - Buttons: **RSS sync**, **Refresh**.
 
-**Both**: `health` lists the problems reported by the application (with a link to
-its help) and, for Sonarr, the free space of each root folder.
+**Radarr**
+
+- `upcoming`: one row per movie with its poster, next release (in cinemas, digital
+  or physical) and relative date.
+- `queue`: downloads with a progress bar, time left and state.
+- `wanted`: missing movies, with a **Search** button.
+- Buttons: **RSS sync**, **Refresh**.
+
+**All**: `health` lists the problems reported by the application (with a link to
+its help) and, for Sonarr and Radarr, the free space of each root folder.
 
 ## Notes
 
@@ -68,8 +77,8 @@ its help) and, for Sonarr, the free space of each root folder.
   attributes, so they are complete even when `max_items` of the integration cuts
   the attributes. The card reads them again when an entity of the application
   changes, and every 5 minutes.
-- Posters are loaded by your browser from the public address that Sonarr knows
-  (TheTVDB artwork): without Internet access they are hidden.
+- Posters are loaded by your browser from the public address that Sonarr or Radarr
+  knows (TheTVDB or TMDB artwork): without Internet access they are hidden.
 - A section or a button disappears if its entity is disabled.
 
 ## Examples

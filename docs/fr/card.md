@@ -3,7 +3,7 @@
 🇬🇧 [English version](../en/card.md)
 
 HAarr est livrée avec sa carte Lovelace : un onglet par application (Prowlarr,
-Sonarr), avec les listes complètes lues directement dans l'intégration.
+Sonarr, Radarr), avec les listes complètes lues directement dans l'intégration.
 
 Il n'y a **rien à installer** : l'intégration sert la carte et la charge dans tous
 les tableaux de bord. Après une mise à jour de HAarr, rechargez la page une fois
@@ -39,7 +39,7 @@ est à la fin de l'adresse (`…#config_entry=<id>`).
 | `title` | aucun | Titre au-dessus des onglets. |
 | `sections` | toutes | Sections affichées, dans cet ordre : `indexers`, `unadded`, `upcoming`, `queue`, `wanted`, `health`. Chaque onglet garde celles de son application. |
 | `max_items` | `10` | Lignes affichées par liste avant « Afficher plus ». |
-| `show_posters` | `true` | Afficher les affiches des séries (Sonarr). |
+| `show_posters` | `true` | Afficher les affiches des séries et des films (Sonarr, Radarr). |
 
 ## Contenu des onglets
 
@@ -61,8 +61,16 @@ est à la fin de l'adresse (`…#config_entry=<id>`).
   bouton **Rechercher**.
 - Boutons : **Synchro RSS**, **Relire**.
 
-**Les deux** : `health` liste les problèmes signalés par l'application (avec un lien
-vers son aide) et, pour Sonarr, l'espace libre de chaque dossier racine.
+**Radarr**
+
+- `upcoming` : une ligne par film avec son affiche, la prochaine sortie (cinéma,
+  numérique ou physique) et la date relative.
+- `queue` : téléchargements avec barre d'avancement, temps restant et état.
+- `wanted` : films manquants, avec un bouton **Rechercher**.
+- Boutons : **Synchro RSS**, **Relire**.
+
+**Toutes** : `health` liste les problèmes signalés par l'application (avec un lien
+vers son aide) et, pour Sonarr et Radarr, l'espace libre de chaque dossier racine.
 
 ## Remarques
 
@@ -71,7 +79,7 @@ vers son aide) et, pour Sonarr, l'espace libre de chaque dossier racine.
   coupe les attributs. La carte les relit quand une entité de l'application change,
   et toutes les 5 minutes.
 - Les affiches sont chargées par votre navigateur depuis l'adresse publique connue
-  de Sonarr (images TheTVDB) : sans accès Internet, elles sont masquées.
+  de Sonarr ou Radarr (images TheTVDB ou TMDB) : sans accès Internet, elles sont masquées.
 - Une section ou un bouton disparaît si son entité est désactivée.
 
 ## Exemples

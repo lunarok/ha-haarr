@@ -42,13 +42,14 @@ actions:
         {{ state_attr(trigger.entity_id, 'indexers') | map(attribute='name') | join(', ') }}
 ```
 
-## `haarr.get_upcoming` (Sonarr)
+## `haarr.get_upcoming` (Sonarr, Radarr)
 
-Lit le calendrier Sonarr à partir de maintenant sur un nombre de jours.
+Lit le calendrier Sonarr à partir de maintenant, ou le calendrier Radarr à partir
+d'aujourd'hui, sur un nombre de jours.
 
 | Champ | Description |
 |---|---|
-| `config_entry_id` | L'entrée Sonarr. |
+| `config_entry_id` | L'entrée Sonarr ou Radarr. |
 | `days` | Jours à lire (1 à 730). Par défaut : l'horizon des options (183). |
 
 ```yaml
@@ -59,6 +60,8 @@ data:
 response_variable: a_venir
 # a_venir : {count, series: [{series, next_episode, title, date, episodes}],
 #            episodes: [{series, episode, title, air_date, has_file}]}
+# avec Radarr : {count, movies: [{title, year, release_type, date}],
+#                releases: [{title, year, release_type, date, has_file}]}
 ```
 
 ## `haarr.run_command`
@@ -70,12 +73,14 @@ acceptées ; toute autre est refusée.
 |---|---|
 | Prowlarr | `application_indexer_sync`, `backup`, `check_health` |
 | Sonarr | `backup`, `check_health`, `missing_episode_search`, `refresh_series`, `rescan_series`, `rss_sync`, `series_search` |
+| Radarr | `backup`, `check_health`, `missing_movies_search`, `movies_search`, `refresh_movie`, `rescan_movie`, `rss_sync` |
 
 | Champ | Description |
 |---|---|
 | `config_entry_id` | L'entrée HAarr. |
 | `command` | La commande. |
 | `series_id` | Identifiant Sonarr de la série, pour `refresh_series`, `rescan_series` (toutes les séries s'il est absent) et `series_search` (obligatoire). |
+| `movie_id` | Identifiant Radarr du film, pour `refresh_movie`, `rescan_movie` (tous les films s'il est absent) et `movies_search` (obligatoire). |
 
 ```yaml
 action: haarr.run_command

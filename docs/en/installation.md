@@ -6,7 +6,8 @@
 
 - Home Assistant 2026.10 or later.
 - [HACS](https://hacs.xyz/).
-- Prowlarr 1.0 or later and/or Sonarr 4.0 or later, reachable from Home Assistant.
+- Prowlarr 1.0 or later, Sonarr 4.0 or later and/or Radarr 5.0 or later, reachable
+  from Home Assistant.
 
 ## With HACS
 
