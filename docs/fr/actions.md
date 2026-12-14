@@ -2,7 +2,8 @@
 
 🇬🇧 [English version](../en/actions.md)
 
-Les deux actions renvoient des données (utilisez `response_variable`).
+Les actions `get_*` renvoient des données, et les autres peuvent renvoyer leur
+résultat : utilisez `response_variable`.
 `config_entry_id` est l'entrée de l'application : choisissez-la dans l'éditeur d'action.
 
 ## `haarr.get_unadded_indexers` (Prowlarr)

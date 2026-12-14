@@ -25,7 +25,7 @@
 
 **Settings → Devices & services → Add integration → HAarr**, then follow the
 [configuration](configuration.md) steps. Add the integration once per application
-(one entry for Prowlarr, one for Sonarr).
+(one entry for Prowlarr, one for Sonarr, one for Radarr).
 
 ## Remove
 

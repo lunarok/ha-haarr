@@ -3,8 +3,7 @@
 🇫🇷 [Version française](../fr/card.md)
 
 HAarr comes with its own Lovelace card: one tab per application (Prowlarr, Sonarr,
-Radarr),
-with the full lists read straight from the integration.
+Radarr), with the full lists read straight from the integration.
 
 There is **nothing to install**: the integration serves the card and loads it on
 every dashboard. After an update of HAarr, reload the page once (the address of the
@@ -23,6 +22,7 @@ type: custom:haarr-card
 entries:
   - 0123456789abcdef0123456789abcdef   # Prowlarr
   - fedcba9876543210fedcba9876543210   # Sonarr
+  - 00112233445566778899aabbccddeeff   # Radarr
 ```
 
 The visual editor fills in the entry ids for you. To find one by hand: **Settings →

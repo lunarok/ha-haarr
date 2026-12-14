@@ -33,9 +33,10 @@ sont pas inclus. Joignez le fichier à un [ticket](https://github.com/lunarok/ha
 
 ## FAQ
 
-**Ai-je encore besoin de l'intégration Sonarr officielle ?** Non : HAarr couvre les
-capteurs à venir, recherchés, file d'attente et séries, ainsi que le calendrier. Les
-deux peuvent tourner ensemble le temps de comparer.
+**Ai-je encore besoin des intégrations Sonarr ou Radarr officielles ?** Non : HAarr
+couvre leurs capteurs à venir, recherchés ou manquants, file d'attente et
+bibliothèque, ainsi que le calendrier. Les deux peuvent tourner ensemble le temps de
+comparer.
 
 **Lidarr, Readarr ?** Prévus après Prowlarr, Sonarr et Radarr ; le code est prévu
 pour les ajouter.

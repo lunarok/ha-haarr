@@ -74,3 +74,35 @@ entities:
   - calendar.sonarr_episodes
 initial_view: listWeek
 ```
+
+## Radarr : films à venir
+
+```yaml
+type: markdown
+content: >-
+  {% set types = {'cinema': 'au cinéma', 'digital': 'numérique', 'physical': 'physique'} %}
+  {% set l = state_attr('sensor.radarr_films_a_venir', 'movies') or [] %}
+  {% if not l %}Aucune sortie annoncée.{% else %}
+  {% for m in l %}- **{{ m.title }}**{{ ' (' ~ m.year ~ ')' if m.year else '' }} : {{ types.get(m.release_type, m.release_type) }}, {{ m.date }}
+  {% endfor %}{% endif %}
+```
+
+## Radarr : films manquants
+
+```yaml
+type: markdown
+content: >-
+  {% set l = state_attr('sensor.radarr_films_manquants', 'movies') or [] %}
+  {% if not l %}Aucun film manquant.{% else %}
+  {% for m in l %}- {{ m.title }}{{ ' (' ~ m.year ~ ')' if m.year else '' }}
+  {% endfor %}{% endif %}
+```
+
+## Radarr : calendrier
+
+```yaml
+type: calendar
+entities:
+  - calendar.radarr_sorties
+initial_view: listWeek
+```

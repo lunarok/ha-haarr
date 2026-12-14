@@ -6,8 +6,8 @@
 
 | Champ | Description |
 |---|---|
-| Application | Prowlarr ou Sonarr. |
-| URL | Adresse de l'application avec son port et sa base d'URL éventuelle, par exemple `http://192.0.2.10:9696` (Prowlarr) ou `http://192.0.2.10:8989` (Sonarr). |
+| Application | Prowlarr, Sonarr ou Radarr. |
+| URL | Adresse de l'application avec son port et sa base d'URL éventuelle, par exemple `http://192.0.2.10:9696` (Prowlarr) `http://192.0.2.10:8989` (Sonarr) ou `http://192.0.2.10:7878` (Radarr). |
 | Clé d'API | Dans l'application : **Settings → General → Security → API Key**. |
 | Vérifier le certificat SSL | À désactiver seulement pour un certificat auto-signé. |
 
@@ -36,7 +36,7 @@ Menu de l'entrée **Configurer**. L'enregistrement recharge l'entrée.
 
 | Option | Par défaut | Description |
 |---|---|---|
-| Rafraîchissement de l'état et de la santé | 15 min | Version, contrôles de santé et, pour Prowlarr, les indexeurs actifs et en échec ; pour Sonarr, les épisodes recherchés, la file d'attente et les séries. |
+| Rafraîchissement de l'état et de la santé | 15 min | Version, contrôles de santé et, pour Prowlarr, les indexeurs actifs et en échec ; pour Sonarr et Radarr, les épisodes recherchés ou films manquants, la file d'attente, la bibliothèque et l'espace libre. |
 | Délai avant alerte d'indexeur en échec | 3 jours | Les applications signalent un indexeur en échec au bout de quelques heures. HAarr n'active le capteur de santé et ne crée une réparation qu'après ce nombre de jours d'échec continu (0 : tout de suite). |
 | Contrôles de santé ignorés | `AllowedHostsCheck` | Contrôles de santé (par nom de source) qui n'activent jamais le capteur de santé et ne créent pas de réparation. Ils restent listés dans l'attribut `messages`. |
 

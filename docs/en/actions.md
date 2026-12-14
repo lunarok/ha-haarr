@@ -2,8 +2,9 @@
 
 🇫🇷 [Version française](../fr/actions.md)
 
-Both actions return data (use `response_variable`). `config_entry_id` is the entry of
-the application: pick it in the action editor.
+The `get_*` actions return data, and the others can return their result: use
+`response_variable`. `config_entry_id` is the entry of the application: pick it in
+the action editor.
 
 ## `haarr.get_unadded_indexers` (Prowlarr)
 

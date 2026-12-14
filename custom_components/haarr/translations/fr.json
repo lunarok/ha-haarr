@@ -75,7 +75,7 @@
           "max_items": "Éléments gardés dans les listes"
         },
         "data_description": {
-          "status_interval": "Minutes entre deux lectures de la version, des contrôles de santé et des indexeurs.",
+          "status_interval": "Minutes entre deux lectures de la version et des contrôles de santé, ainsi que des indexeurs (Prowlarr) ou de la bibliothèque et de la file d'attente (Sonarr, Radarr).",
           "indexer_failure_days": "Nombre de jours d'échec d'un indexeur avant que le capteur de santé et une réparation le signalent (0 : tout de suite).",
           "ignored_health_checks": "Contrôles de santé de l'application qui n'activent jamais le capteur de santé et ne créent pas de réparation. Ils restent listés dans les attributs.",
           "unadded_interval": "Heures entre deux lectures des indexeurs publics non ajoutés (la liste complète des définitions est volumineuse).",
@@ -85,7 +85,7 @@
           "calendar_interval": "Minutes entre deux lectures du calendrier (séries, épisodes ou films à venir).",
           "horizon_days": "Jours à l'avance pour les séries ou films à venir (183 = environ 6 mois).",
           "upcoming_days": "Jours, à partir d'aujourd'hui, comptés par le capteur des épisodes ou sorties à venir.",
-          "max_items": "Nombre maximal d'éléments dans chaque attribut de liste (séries à venir, recherchés, file d'attente...)."
+          "max_items": "Nombre maximal d'éléments dans chaque attribut de liste (à venir, recherchés ou manquants, file d'attente...)."
         }
       }
     }
@@ -152,7 +152,7 @@
         "name": "Synchroniser les applications"
       },
       "search_missing": {
-        "name": "Rechercher les manquants"
+        "name": "Rechercher les épisodes manquants"
       },
       "rss_sync": {
         "name": "Synchro RSS"
@@ -419,7 +419,7 @@
       "message": "{name} n'a aucune définition d'indexeur nommée {indexer}."
     },
     "indexer_not_public": {
-      "message": "{indexer} n'est pas un indexeur public : ajoute-le dans {name}, il demande ton compte."
+      "message": "{indexer} n'est pas un indexeur public : ajoutez-le dans {name}, il demande votre compte."
     },
     "indexer_already_added": {
       "message": "{indexer} est déjà ajouté à {name}."

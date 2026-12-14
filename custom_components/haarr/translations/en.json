@@ -75,7 +75,7 @@
           "max_items": "Items kept in the lists"
         },
         "data_description": {
-          "status_interval": "Minutes between two reads of the version, the health checks and the indexers.",
+          "status_interval": "Minutes between two reads of the version and the health checks, plus the indexers (Prowlarr) or the library and the queue (Sonarr, Radarr).",
           "indexer_failure_days": "Days an indexer must keep failing before the health sensor and a repair report it (0: at once).",
           "ignored_health_checks": "Health checks of the application that never turn the health sensor on nor raise a repair. They stay listed in the attributes.",
           "unadded_interval": "Hours between two reads of the public indexers not added yet (the full list of definitions is large).",
@@ -85,7 +85,7 @@
           "calendar_interval": "Minutes between two reads of the calendar (upcoming series, episodes or movies).",
           "horizon_days": "Days ahead for the upcoming series or movies (183 = about 6 months).",
           "upcoming_days": "Days, from today, counted by the upcoming episodes or releases sensor.",
-          "max_items": "Most items in each list attribute (upcoming series, wanted, queue...)."
+          "max_items": "Most items in each list attribute (upcoming, wanted or missing, queue...)."
         }
       }
     }
@@ -358,7 +358,7 @@
         },
         "movie_id": {
           "name": "Movie id",
-          "description": "Radarr id of the movie, for the commands on movies (required to search one movie)."
+          "description": "Radarr movie id, for the commands on movies (required by Search one movie)."
         }
       }
     },

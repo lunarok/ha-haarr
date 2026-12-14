@@ -34,9 +34,9 @@ the file to an [issue](https://github.com/lunarok/ha-haarr/issues).
 
 ## FAQ
 
-**Do I still need the official Sonarr integration?** No: HAarr covers the upcoming,
-wanted, queue and series sensors and the calendar. You can run both side by side
-while you compare.
+**Do I still need the official Sonarr or Radarr integration?** No: HAarr covers
+their upcoming, wanted or missing, queue and library sensors and the calendar. You
+can run both side by side while you compare.
 
 **Lidarr, Readarr?** Planned after Prowlarr, Sonarr and Radarr; the code is built
 to add them.

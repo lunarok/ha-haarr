@@ -44,7 +44,7 @@ qu'elle n'a aucune catégorie adulte.
 | File d'attente | `sensor` | Éléments de la file de téléchargement. Attribut `items` : `series`, `episode`, `title`, `progress` (%), `time_left`, `estimated_completion`, `status`. |
 | Séries | `sensor` | Séries de la bibliothèque. |
 | Épisodes | `calendar` | Un événement par épisode surveillé, « Série S02E03 - Titre », de la durée d'un épisode de la série. |
-| Rechercher les manquants | `button` | Lance la recherche Sonarr de tous les épisodes manquants. |
+| Rechercher les épisodes manquants | `button` | Lance la recherche Sonarr de tous les épisodes manquants. |
 | Synchro RSS | `button` | Lit tout de suite les flux RSS des indexeurs. |
 | Espace libre *dossier*, Espace libre *dossier* (%) | `sensor`, désactivés par défaut | Une paire par dossier racine : espace libre (en Go) et pourcentage libre du disque qui le contient. Créés pour les dossiers connus au chargement de l'entrée. |
 
