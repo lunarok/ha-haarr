@@ -6,8 +6,8 @@
 
 | Field | Description |
 |---|---|
-| Application | Prowlarr or Sonarr. |
-| URL | Address of the application with its port and URL base if any, for example `http://192.0.2.10:9696` (Prowlarr) or `http://192.0.2.10:8989` (Sonarr). |
+| Application | Prowlarr, Sonarr or Radarr. |
+| URL | Address of the application with its port and URL base if any, for example `http://192.0.2.10:9696` (Prowlarr) `http://192.0.2.10:8989` (Sonarr) or `http://192.0.2.10:7878` (Radarr). |
 | API key | In the application: **Settings → General → Security → API Key**. |
 | Verify the SSL certificate | Turn it off only for a self-signed certificate. |
 
@@ -37,7 +37,7 @@ Entry menu **Configure**. Saving reloads the entry.
 
 | Option | Default | Description |
 |---|---|---|
-| Status and health refresh | 15 min | Version, health checks and, for Prowlarr, the active and failing indexers; for Sonarr, the wanted episodes, the queue and the series. |
+| Status and health refresh | 15 min | Version, health checks and, for Prowlarr, the active and failing indexers; for Sonarr and Radarr, the wanted episodes or missing movies, the queue, the library and the free space. |
 | Indexer failure delay | 3 days | The applications report an indexer as failing after a few hours. HAarr turns the health sensor on and raises a repair only once an indexer has kept failing for this many days (0: at once). |
 | Ignored health checks | `AllowedHostsCheck` | Health checks (by source name) that never turn the health sensor on nor raise a repair. They stay listed in the `messages` attribute. |
 

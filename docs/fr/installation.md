@@ -25,7 +25,7 @@
 
 **Paramètres → Appareils et services → Ajouter une intégration → HAarr**, puis suivez
 les étapes de la [configuration](configuration.md). Ajoutez l'intégration une fois par
-application (une entrée pour Prowlarr, une pour Sonarr).
+application (une entrée pour Prowlarr, une pour Sonarr, une pour Radarr).
 
 ## Désinstaller
 

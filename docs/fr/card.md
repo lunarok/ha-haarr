@@ -24,6 +24,7 @@ type: custom:haarr-card
 entries:
   - 0123456789abcdef0123456789abcdef   # Prowlarr
   - fedcba9876543210fedcba9876543210   # Sonarr
+  - 00112233445566778899aabbccddeeff   # Radarr
 ```
 
 L'éditeur visuel remplit les identifiants pour vous. Pour en trouver un à la main :

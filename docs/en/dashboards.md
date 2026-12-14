@@ -74,3 +74,34 @@ entities:
   - calendar.sonarr_episodes
 initial_view: listWeek
 ```
+
+## Radarr: upcoming movies
+
+```yaml
+type: markdown
+content: >-
+  {% set l = state_attr('sensor.radarr_upcoming_movies', 'movies') or [] %}
+  {% if not l %}No release announced.{% else %}
+  {% for m in l %}- **{{ m.title }}**{{ ' (' ~ m.year ~ ')' if m.year else '' }}: {{ m.release_type }}, {{ m.date }}
+  {% endfor %}{% endif %}
+```
+
+## Radarr: missing movies
+
+```yaml
+type: markdown
+content: >-
+  {% set l = state_attr('sensor.radarr_missing_movies', 'movies') or [] %}
+  {% if not l %}No missing movie.{% else %}
+  {% for m in l %}- {{ m.title }}{{ ' (' ~ m.year ~ ')' if m.year else '' }}
+  {% endfor %}{% endif %}
+```
+
+## Radarr: calendar
+
+```yaml
+type: calendar
+entities:
+  - calendar.radarr_releases
+initial_view: listWeek
+```
