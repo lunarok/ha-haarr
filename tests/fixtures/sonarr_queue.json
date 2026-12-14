@@ -17,13 +17,16 @@
       },
       "series": {
         "title": "Example Show"
-      }
+      },
+      "id": 101,
+      "episodeId": 5
     },
     {
       "title": "Old.Series.S03E01",
       "size": 0,
       "sizeleft": 0,
-      "status": "queued"
+      "status": "queued",
+      "id": 102
     }
   ]
 }

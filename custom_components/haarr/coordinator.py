@@ -22,6 +22,7 @@ from .const import (
     INDEXER_FAILURE_CHECKS,
     LOGGER,
 )
+from .events import EVENT_HEALTH_ISSUE, added_items, async_fire
 from .issues import async_update_health_issues
 
 if TYPE_CHECKING:
@@ -163,4 +164,21 @@ class StatusCoordinator(HaarrCoordinator[StatusData]):
             else:
                 data.failing_since = oldest_failure(statuses)
         async_update_health_issues(self.hass, self.config_entry, data.problems)
+        for item in added_items(
+            self.data.problems if self.data else None, data.problems, _problem_key
+        ):
+            async_fire(
+                self.hass,
+                self.config_entry,
+                EVENT_HEALTH_ISSUE,
+                {
+                    "source": item.get("source"),
+                    "type": item.get("type"),
+                    "message": item.get("message"),
+                },
+            )
         return data
+
+
+def _problem_key(item: dict[str, Any]) -> tuple[Any, Any]:
+    return item.get("source"), item.get("message")

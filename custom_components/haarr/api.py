@@ -222,6 +222,14 @@ class ProwlarrClient(ArrClient):
             )
         )
 
+    async def async_get_indexer_stats(self) -> dict[str, Any]:
+        """Return the query, grab and failure counts of each indexer."""
+        return _as_dict(await self.get("/indexerstats"))
+
+    async def async_get_applications(self) -> list[dict[str, Any]]:
+        """Return the applications that Prowlarr keeps in sync."""
+        return _as_list(await self.get("/applications"))
+
     async def async_sync_applications(self) -> dict[str, Any]:
         """Push the indexers to the synchronised applications."""
         return await self.async_command("ApplicationIndexerSync")
@@ -284,6 +292,10 @@ class SonarrClient(ArrClient):
     async def async_get_disk_space(self) -> list[dict[str, Any]]:
         """Return the disks seen by Sonarr, with their free and total space."""
         return _as_list(await self.get("/diskspace"))
+
+    async def async_get_episode(self, episode_id: int) -> dict[str, Any]:
+        """Return one episode (``hasFile`` tells if it was imported)."""
+        return _as_dict(await self.get(f"/episode/{int(episode_id)}"))
 
     async def async_search_missing(self) -> dict[str, Any]:
         """Search every missing episode."""

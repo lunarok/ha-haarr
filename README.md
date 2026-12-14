@@ -18,7 +18,9 @@ HAarr is not affiliated with, nor endorsed by, the Servarr projects.
 - Active indexers and indexers disabled after failures.
 - Health of the application, with one Home Assistant repair per reported problem.
 - Buttons: refresh, test all indexers, sync the applications.
-- Action `haarr.get_unadded_indexers` with filters per call.
+- Synchronised applications, and query, grab and failure statistics (disabled by
+  default).
+- Actions `haarr.get_unadded_indexers` (filters per call) and `haarr.test_indexers`.
 
 **Sonarr**
 
@@ -27,7 +29,11 @@ HAarr is not affiliated with, nor endorsed by, the Servarr projects.
 - Upcoming episodes, wanted (missing) episodes grouped by series, download queue
   with progress, number of series, calendar of the episodes.
 - Health with repairs, buttons to search the missing episodes and sync RSS.
+- Free space of each root folder (disabled by default).
 - Action `haarr.get_upcoming`.
+
+**Both**: action `haarr.run_command` (allowed commands only) and events for new
+public indexers, failing indexers, health issues and completed downloads.
 
 **Lovelace card**
 
@@ -56,6 +62,7 @@ French.
 - [Configuration and options](docs/en/configuration.md)
 - [Entities](docs/en/entities.md)
 - [Actions](docs/en/actions.md)
+- [Events](docs/en/events.md)
 - [The HAarr card](docs/en/card.md)
 - [Dashboard examples](docs/en/dashboards.md)
 - [Troubleshooting and FAQ](docs/en/troubleshooting.md)

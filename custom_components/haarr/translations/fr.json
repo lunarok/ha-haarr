@@ -111,6 +111,18 @@
         "ja": "Japonais",
         "zh": "Chinois"
       }
+    },
+    "command": {
+      "options": {
+        "ApplicationIndexerSync": "Synchroniser les indexeurs vers les applications (Prowlarr)",
+        "Backup": "Sauvegarder l'application",
+        "CheckHealth": "Vérifier la santé",
+        "MissingEpisodeSearch": "Rechercher les épisodes manquants (Sonarr)",
+        "RefreshSeries": "Actualiser les séries (Sonarr)",
+        "RescanSeries": "Réanalyser les dossiers des séries (Sonarr)",
+        "RssSync": "Synchro RSS (Sonarr)",
+        "SeriesSearch": "Rechercher une série (Sonarr, identifiant de série obligatoire)"
+      }
     }
   },
   "entity": {
@@ -206,6 +218,45 @@
       "series": {
         "name": "Séries",
         "unit_of_measurement": "séries"
+      },
+      "applications": {
+        "name": "Applications synchronisées",
+        "unit_of_measurement": "applications",
+        "state_attributes": {
+          "applications": {
+            "name": "Applications"
+          }
+        }
+      },
+      "queries": {
+        "name": "Requêtes",
+        "unit_of_measurement": "requêtes",
+        "state_attributes": {
+          "indexers": {
+            "name": "Indexeurs"
+          }
+        }
+      },
+      "grabs": {
+        "name": "Récupérations",
+        "unit_of_measurement": "récupérations"
+      },
+      "failed_queries": {
+        "name": "Requêtes en échec",
+        "unit_of_measurement": "requêtes"
+      },
+      "failed_grabs": {
+        "name": "Récupérations en échec",
+        "unit_of_measurement": "récupérations"
+      },
+      "average_response_time": {
+        "name": "Temps de réponse moyen"
+      },
+      "free_space": {
+        "name": "Espace libre {path}"
+      },
+      "free_space_percent": {
+        "name": "Espace libre {path} (%)"
       }
     }
   },
@@ -251,6 +302,34 @@
           "description": "Nombre de jours à lire (par défaut : l'horizon des options)."
         }
       }
+    },
+    "run_command": {
+      "name": "Lancer une commande",
+      "description": "Lance une tâche dans l'application, parmi une liste de commandes autorisées.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Application",
+          "description": "L'application HAarr qui lance la commande."
+        },
+        "command": {
+          "name": "Commande",
+          "description": "La tâche à lancer. Chaque application n'accepte que ses propres commandes."
+        },
+        "series_id": {
+          "name": "Identifiant de série",
+          "description": "Identifiant Sonarr de la série, pour les commandes sur une série (obligatoire pour Rechercher une série)."
+        }
+      }
+    },
+    "test_indexers": {
+      "name": "Tester les indexeurs",
+      "description": "Teste tous les indexeurs Prowlarr et renvoie ceux en échec.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Prowlarr",
+          "description": "L'application Prowlarr à tester."
+        }
+      }
     }
   },
   "exceptions": {
@@ -271,6 +350,15 @@
     },
     "update_failed": {
       "message": "Impossible de lire {name} : {error}"
+    },
+    "command_not_allowed": {
+      "message": "{name} n'accepte pas la commande {command}. Autorisées : {allowed}."
+    },
+    "series_id_not_used": {
+      "message": "La commande {command} ne prend pas d'identifiant de série."
+    },
+    "series_id_required": {
+      "message": "La commande {command} demande un identifiant de série."
     }
   }
 }

@@ -49,6 +49,30 @@
       },
       "series": {
         "default": "mdi:television"
+      },
+      "applications": {
+        "default": "mdi:application-cog-outline"
+      },
+      "queries": {
+        "default": "mdi:database-search-outline"
+      },
+      "grabs": {
+        "default": "mdi:download-outline"
+      },
+      "failed_queries": {
+        "default": "mdi:database-remove-outline"
+      },
+      "failed_grabs": {
+        "default": "mdi:download-off-outline"
+      },
+      "average_response_time": {
+        "default": "mdi:timer-outline"
+      },
+      "free_space": {
+        "default": "mdi:harddisk"
+      },
+      "free_space_percent": {
+        "default": "mdi:harddisk"
       }
     },
     "calendar": {
@@ -63,6 +87,12 @@
     },
     "get_upcoming": {
       "service": "mdi:calendar-clock"
+    },
+    "run_command": {
+      "service": "mdi:play-circle-outline"
+    },
+    "test_indexers": {
+      "service": "mdi:test-tube"
     }
   }
 }

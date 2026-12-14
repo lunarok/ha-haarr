@@ -34,3 +34,39 @@ get_upcoming:
           min: 1
           max: 730
           unit_of_measurement: d
+run_command:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: haarr
+    command:
+      required: true
+      example: RssSync
+      selector:
+        select:
+          translation_key: command
+          options:
+            - ApplicationIndexerSync
+            - Backup
+            - CheckHealth
+            - MissingEpisodeSearch
+            - RefreshSeries
+            - RescanSeries
+            - RssSync
+            - SeriesSearch
+    series_id:
+      required: false
+      example: 12
+      selector:
+        number:
+          min: 1
+          mode: box
+test_indexers:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: haarr
