@@ -56,6 +56,7 @@ def test_unadded_item_shape() -> None:
     assert items == [
         {
             "name": "alpha public",
+            "definition_name": "alphapublic",
             "url": "https://alpha.example.com/",
             "language": "fr-FR",
             "protocol": "torrent",

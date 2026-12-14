@@ -19,7 +19,7 @@ examples below use the English ids.
 
 | Entity | Type | State and attributes |
 |---|---|---|
-| Public indexers not added | `sensor` | Number of definitions kept by the [filters](configuration.md#prowlarr). Attribute `indexers`: `name`, `url` (first site address), `language`, `protocol` (`torrent` or `usenet`), `privacy`, sorted by name. |
+| Public indexers not added | `sensor` | Number of definitions kept by the [filters](configuration.md#prowlarr). Attribute `indexers`: `name`, `definition_name`, `url` (first site address), `language`, `protocol` (`torrent` or `usenet`), `privacy`, sorted by name. |
 | Active indexers | `sensor` | Number of enabled indexers. |
 | Failing indexers | `sensor` | Indexers disabled after failures. Attribute `indexers`: `name`, `disabled_till`, `most_recent_failure`, `initial_failure`. |
 | Test all indexers | `button` | Runs Prowlarr's test of every indexer, then refreshes. |

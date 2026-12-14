@@ -330,6 +330,20 @@
           "description": "The Prowlarr application to test."
         }
       }
+    },
+    "add_indexer": {
+      "name": "Add a public indexer",
+      "description": "Adds a public indexer to Prowlarr from its definition, with its default settings. Prowlarr tests it first. Admin users only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Prowlarr",
+          "description": "The Prowlarr application."
+        },
+        "name": {
+          "name": "Indexer",
+          "description": "Definition name or name of the indexer, as in the list of public indexers not added."
+        }
+      }
     }
   },
   "exceptions": {
@@ -359,6 +373,21 @@
     },
     "series_id_required": {
       "message": "The command {command} needs a series id."
+    },
+    "indexer_not_found": {
+      "message": "{name} has no indexer definition named {indexer}."
+    },
+    "indexer_not_public": {
+      "message": "{indexer} is not a public indexer: add it in {name}, it needs your account."
+    },
+    "indexer_already_added": {
+      "message": "{indexer} is already added to {name}."
+    },
+    "no_app_profile": {
+      "message": "{name} has no sync profile to give to {indexer}."
+    },
+    "indexer_refused": {
+      "message": "Prowlarr did not add {indexer}: {error}"
     }
   }
 }

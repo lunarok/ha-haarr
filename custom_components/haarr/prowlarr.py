@@ -93,6 +93,7 @@ def unadded_indexers(
                 "name": definition.get("name")
                 or definition.get("definitionName")
                 or "",
+                "definition_name": str(definition.get("definitionName") or ""),
                 "url": urls[0],
                 "language": language,
                 "protocol": str(definition.get("protocol") or ""),
@@ -111,6 +112,85 @@ async def async_fetch_unadded(
         client.async_get_indexers(), client.async_get_indexer_schema()
     )
     return unadded_indexers(added, definitions, flt)
+
+
+class IndexerNotAddableError(Exception):
+    """The definition cannot be added from Home Assistant."""
+
+    def __init__(self, reason: str, name: str) -> None:
+        """Keep the reason (a translation key) and the name asked for."""
+        super().__init__(f"{name}: {reason}")
+        self.reason = reason
+        self.name = name
+
+
+def find_definition(
+    definitions: Iterable[Mapping[str, Any]], name: str
+) -> Mapping[str, Any] | None:
+    """Return the definition named ``name`` (definition name first, then name)."""
+    definitions = list(definitions)
+    wanted = name.strip().lower()
+    for key in ("definitionName", "name"):
+        for definition in definitions:
+            if str(definition.get(key) or "").lower() == wanted:
+                return definition
+    return None
+
+
+def new_indexer(definition: Mapping[str, Any], app_profile_id: int) -> dict[str, Any]:
+    """Return the body that adds a public indexer from its definition.
+
+    The definition comes from ``/indexer/schema`` with its default settings;
+    the indexer is enabled, uses the first site address when none is chosen
+    and the given sync profile.
+    """
+    urls = [url for url in definition.get("indexerUrls") or [] if url]
+    fields = []
+    for item in definition.get("fields") or []:
+        if not isinstance(item, dict):
+            continue
+        field_ = dict(item)
+        if field_.get("name") == "baseUrl" and not field_.get("value") and urls:
+            field_["value"] = urls[0]
+        fields.append(field_)
+    body = {key: value for key, value in definition.items() if key != "id"}
+    body.update(
+        {
+            "enable": True,
+            "appProfileId": app_profile_id,
+            "fields": fields,
+            "tags": list(definition.get("tags") or []),
+        }
+    )
+    body.setdefault("priority", 25)
+    return body
+
+
+async def async_add_public_indexer(client: ProwlarrClient, name: str) -> dict[str, Any]:
+    """Add the public indexer named ``name`` to Prowlarr and return it.
+
+    Raise :class:`IndexerNotAddableError` when the definition does not exist,
+    is not public or is already added; :class:`ArrError` when Prowlarr fails.
+    """
+    added, definitions, profiles = await asyncio.gather(
+        client.async_get_indexers(),
+        client.async_get_indexer_schema(),
+        client.async_get_app_profiles(),
+    )
+    definition = find_definition(definitions, name)
+    if definition is None:
+        raise IndexerNotAddableError("indexer_not_found", name)
+    if definition.get("privacy") != "public":
+        raise IndexerNotAddableError("indexer_not_public", name)
+    known = {i.get("definitionName") for i in added} | {i.get("name") for i in added}
+    if definition.get("definitionName") in known or definition.get("name") in known:
+        raise IndexerNotAddableError("indexer_already_added", name)
+    profile_ids = sorted(
+        profile["id"] for profile in profiles if isinstance(profile.get("id"), int)
+    )
+    if not profile_ids:
+        raise IndexerNotAddableError("no_app_profile", name)
+    return await client.async_add_indexer(new_indexer(definition, profile_ids[0]))
 
 
 class UnaddedIndexersCoordinator(HaarrCoordinator[list[dict[str, str]]]):

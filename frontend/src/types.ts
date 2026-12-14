@@ -11,6 +11,7 @@ export interface HomeAssistant {
   states: Record<string, HassEntity>;
   locale?: { language: string };
   language?: string;
+  user?: { is_admin: boolean };
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
   callService(
     domain: string,
@@ -53,6 +54,7 @@ export interface HealthItem {
 
 export interface UnaddedIndexer {
   name: string;
+  definition_name?: string;
   url: string;
   language: string;
   protocol: string;

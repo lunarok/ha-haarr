@@ -21,6 +21,7 @@ import type {
   ProwlarrData,
   SectionId,
   SonarrData,
+  UnaddedIndexer,
 } from "./types";
 import "./editor";
 
@@ -64,6 +65,8 @@ export class HaarrCard extends LitElement {
     _selected: { state: true },
     _expanded: { state: true },
     _busy: { state: true },
+    _confirm: { state: true },
+    _notices: { state: true },
   };
 
   hass?: HomeAssistant;
@@ -72,6 +75,10 @@ export class HaarrCard extends LitElement {
   _selected = 0;
   _expanded = new Set<string>();
   _busy = new Set<string>();
+  /** The unadded indexer waiting for confirmation (`entry:definition`). */
+  _confirm?: string;
+  /** The last add result of each entry. */
+  _notices: Record<string, { ok: boolean; text: string }> = {};
   private _signature = "";
   private _timer?: number;
   private _fetching = new Set<string>();
@@ -187,6 +194,63 @@ export class HaarrCard extends LitElement {
       busy.delete(busyKey);
       this._busy = busy;
     }
+  }
+
+  private async _addIndexer(data: CardData, item: UnaddedIndexer): Promise<void> {
+    if (!this.hass) return;
+    const name = item.definition_name || item.name;
+    const busyKey = `${data.entry_id}:add:${name}`;
+    this._confirm = undefined;
+    this._busy = new Set([...this._busy, busyKey]);
+    try {
+      await this.hass.callService("haarr", "add_indexer", {
+        config_entry_id: data.entry_id,
+        name,
+      });
+      this._notices = {
+        ...this._notices,
+        [data.entry_id]: { ok: true, text: this._t("add_done", { name: item.name }) },
+      };
+      await this._fetch(data.entry_id);
+    } catch (err) {
+      const error = (err as { message?: string })?.message ?? String(err);
+      this._notices = {
+        ...this._notices,
+        [data.entry_id]: {
+          ok: false,
+          text: this._t("add_failed", { name: item.name, error }),
+        },
+      };
+    } finally {
+      const busy = new Set(this._busy);
+      busy.delete(busyKey);
+      this._busy = busy;
+    }
+  }
+
+  /** The add button of an unadded indexer, or its confirmation. */
+  private _addCell(data: CardData, item: UnaddedIndexer): TemplateResult | typeof nothing {
+    if (!this.hass?.user?.is_admin) return nothing;
+    const name = item.definition_name || item.name;
+    const key = `${data.entry_id}:${name}`;
+    const busy = this._busy.has(`${data.entry_id}:add:${name}`);
+    if (busy) {
+      return html`<td class="add"><ha-icon icon="mdi:loading"></ha-icon></td>`;
+    }
+    if (this._confirm === key) {
+      return html`<td class="add confirm">
+        <span>${this._t("add_confirm", { name: item.name })}</span>
+        <button class="link" @click=${() => this._addIndexer(data, item)}>
+          ${this._t("add_yes")}
+        </button>
+        <button class="link muted" @click=${() => (this._confirm = undefined)}>
+          ${this._t("add_no")}
+        </button>
+      </td>`;
+    }
+    return html`<td class="add">
+      <button class="link" @click=${() => (this._confirm = key)}>${this._t("add")}</button>
+    </td>`;
   }
 
   private _moreInfo(entityId: string | undefined): void {
@@ -320,11 +384,15 @@ export class HaarrCard extends LitElement {
 
   private _prowlarrUnadded(data: CardData, prowlarr: ProwlarrData): TemplateResult {
     const items = prowlarr.unadded ?? [];
+    const notice = this._notices[data.entry_id];
     return html`<section>
       <h3>
         ${this._t("unadded_title")}
         ${prowlarr.unadded ? html`<span class="count">${items.length}</span>` : nothing}
       </h3>
+      ${notice
+        ? html`<div class="notice ${notice.ok ? "ok" : "warn"}">${notice.text}</div>`
+        : nothing}
       ${items.length
         ? html`<table>
             <thead>
@@ -333,6 +401,7 @@ export class HaarrCard extends LitElement {
                 <th>${this._t("col_language")}</th>
                 <th class="narrow">${this._t("col_protocol")}</th>
                 <th>${this._t("col_site")}</th>
+                ${this.hass?.user?.is_admin ? html`<th></th>` : nothing}
               </tr>
             </thead>
             <tbody>
@@ -344,6 +413,7 @@ export class HaarrCard extends LitElement {
                   <td>
                     <a href=${item.url} target="_blank" rel="noreferrer">${host(item.url)}</a>
                   </td>
+                  ${this._addCell(data, item)}
                 </tr>`,
               )}
             </tbody>
@@ -860,6 +930,29 @@ export class HaarrCard extends LitElement {
       font: inherit;
       cursor: pointer;
       padding: 4px 0;
+    }
+    .link.muted {
+      color: var(--secondary-text-color);
+    }
+    td.add {
+      text-align: end;
+      white-space: nowrap;
+    }
+    td.add.confirm {
+      white-space: normal;
+    }
+    td.add .link {
+      margin-inline-start: 8px;
+    }
+    .notice {
+      margin: 4px 0 8px;
+      font-size: 0.9em;
+    }
+    .notice.ok {
+      color: var(--haarr-ok);
+    }
+    .notice.warn {
+      color: var(--haarr-warn);
     }
     @media (max-width: 450px) {
       .content {

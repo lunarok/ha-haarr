@@ -93,6 +93,9 @@
     },
     "test_indexers": {
       "service": "mdi:test-tube"
+    },
+    "add_indexer": {
+      "service": "mdi:plus-circle-outline"
     }
   }
 }

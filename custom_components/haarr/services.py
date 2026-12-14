@@ -15,10 +15,11 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from .api import ArrError, ProwlarrClient, SonarrClient
+from .api import ArrError, ArrValidationError, ProwlarrClient, SonarrClient
 from .const import (
     CONF_EXCLUDE_ADULT,
     CONF_HORIZON_DAYS,
@@ -28,7 +29,12 @@ from .const import (
     DOMAIN,
     AppType,
 )
-from .prowlarr import UnaddedFilter, async_fetch_unadded
+from .prowlarr import (
+    IndexerNotAddableError,
+    UnaddedFilter,
+    async_add_public_indexer,
+    async_fetch_unadded,
+)
 from .sonarr import async_fetch_episodes, upcoming_series
 
 if TYPE_CHECKING:
@@ -91,6 +97,15 @@ RUN_COMMAND_SCHEMA = vol.Schema(
 )
 
 TEST_INDEXERS_SCHEMA = vol.Schema({vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string})
+
+SERVICE_ADD_INDEXER = "add_indexer"
+ATTR_NAME = "name"
+ADD_INDEXER_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        vol.Required(ATTR_NAME): vol.All(cv.string, vol.Length(min=1)),
+    }
+)
 
 GET_UPCOMING_SCHEMA = vol.Schema(
     {
@@ -246,6 +261,33 @@ async def _test_indexers(call: ServiceCall) -> ServiceResponse:
     return {"tested": len(results), "failed": failed}
 
 
+async def _add_indexer(call: ServiceCall) -> ServiceResponse:
+    entry = get_entry(call.hass, call, AppType.PROWLARR)
+    client = entry.runtime_data.client
+    assert isinstance(client, ProwlarrClient)
+    name = call.data[ATTR_NAME]
+    try:
+        indexer = await async_add_public_indexer(client, name)
+    except IndexerNotAddableError as err:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key=err.reason,
+            translation_placeholders={"indexer": name, "name": entry.title},
+        ) from err
+    except ArrValidationError as err:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="indexer_refused",
+            translation_placeholders={"indexer": name, "error": str(err)},
+        ) from err
+    except ArrError as err:
+        raise action_failed(entry, err) from err
+    coordinators = entry.runtime_data.coordinators
+    await coordinators["unadded"].async_request_refresh()
+    await coordinators["indexers"].async_request_refresh()
+    return {"id": indexer.get("id"), "name": indexer.get("name") or name}
+
+
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register the actions of the integration."""
@@ -275,5 +317,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         SERVICE_TEST_INDEXERS,
         _test_indexers,
         schema=TEST_INDEXERS_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_ADD_INDEXER,
+        _add_indexer,
+        schema=ADD_INDEXER_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )

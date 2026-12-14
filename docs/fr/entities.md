@@ -20,7 +20,7 @@ utilisent les identifiants français.
 
 | Entité | Type | État et attributs |
 |---|---|---|
-| Indexeurs publics non ajoutés | `sensor` | Nombre de définitions retenues par les [filtres](configuration.md#prowlarr). Attribut `indexers` : `name`, `url` (première adresse du site), `language`, `protocol` (`torrent` ou `usenet`), `privacy`, trié par nom. |
+| Indexeurs publics non ajoutés | `sensor` | Nombre de définitions retenues par les [filtres](configuration.md#prowlarr). Attribut `indexers` : `name`, `definition_name`, `url` (première adresse du site), `language`, `protocol` (`torrent` ou `usenet`), `privacy`, trié par nom. |
 | Indexeurs actifs | `sensor` | Nombre d'indexeurs activés. |
 | Indexeurs en échec | `sensor` | Indexeurs désactivés après des échecs. Attribut `indexers` : `name`, `disabled_till`, `most_recent_failure`, `initial_failure`. |
 | Tester tous les indexeurs | `button` | Lance le test de tous les indexeurs de Prowlarr, puis relit. |

@@ -28,6 +28,7 @@ export const PROWLARR: CardData = {
     ],
     unadded: Array.from({ length: 12 }, (_, i) => ({
       name: `Public ${String(i + 1).padStart(2, "0")}`,
+      definition_name: `public${i + 1}`,
       url: `https://public${i + 1}.example.com/`,
       language: "en-US",
       protocol: "torrent",

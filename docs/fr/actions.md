@@ -23,7 +23,7 @@ data:
   config_entry_id: 0123456789abcdef0123456789abcdef
   languages: [fr]
 response_variable: resultat
-# resultat : {count: 2, indexers: [{name, url, language, protocol, privacy}, ...]}
+# resultat : {count: 2, indexers: [{name, definition_name, url, language, protocol, privacy}, ...]}
 ```
 
 Être prévenu quand un nouvel indexeur public apparaît :
@@ -95,4 +95,22 @@ action: haarr.test_indexers
 data:
   config_entry_id: 0123456789abcdef0123456789abcdef
 response_variable: test   # facultatif : {tested, failed: [{name, errors}]}
+```
+
+## `haarr.add_indexer` (Prowlarr, administrateurs seulement)
+
+Ajoute un indexeur public à Prowlarr depuis sa définition, avec ses réglages par
+défaut : activé, première adresse du site et premier profil de synchronisation.
+Prowlarr teste l'indexeur avant de l'enregistrer : si le site ne répond pas, rien
+n'est ajouté et l'action échoue avec le message de Prowlarr. `name` est le nom de
+définition (`definition_name` dans la liste des non ajoutés) ou le nom. Les
+indexeurs privés et semi-privés sont refusés : ils demandent votre compte,
+ajoutez-les dans Prowlarr. Les listes sont relues ensuite.
+
+```yaml
+action: haarr.add_indexer
+data:
+  config_entry_id: 0123456789abcdef0123456789abcdef
+  name: examplepublic
+response_variable: ajout   # facultatif : {id, name}
 ```
