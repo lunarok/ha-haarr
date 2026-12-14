@@ -1,0 +1,62 @@
+# Actions
+
+🇫🇷 [Version française](../fr/actions.md)
+
+Both actions return data (use `response_variable`). `config_entry_id` is the entry of
+the application: pick it in the action editor.
+
+## `haarr.get_unadded_indexers` (Prowlarr)
+
+Reads Prowlarr now and returns the public indexers not added yet. Fields left out
+use the options of the entry.
+
+| Field | Description |
+|---|---|
+| `config_entry_id` | The Prowlarr entry. |
+| `languages` | Language codes, for example `["fr", "en"]`; `[]` for every language. |
+| `exclude_adult` | Leave out the adult indexers. |
+| `include_semi_private` | Also list the semi-private indexers. |
+
+```yaml
+action: haarr.get_unadded_indexers
+data:
+  config_entry_id: 0123456789abcdef0123456789abcdef
+  languages: [fr]
+response_variable: result
+# result: {count: 2, indexers: [{name, url, language, protocol, privacy}, ...]}
+```
+
+Notify when a new public indexer shows up:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: sensor.prowlarr_public_indexers_not_added
+conditions:
+  - "{{ trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}"
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        {{ trigger.to_state.state }} public indexers not added:
+        {{ state_attr(trigger.entity_id, 'indexers') | map(attribute='name') | join(', ') }}
+```
+
+## `haarr.get_upcoming` (Sonarr)
+
+Reads the Sonarr calendar from now over a number of days.
+
+| Field | Description |
+|---|---|
+| `config_entry_id` | The Sonarr entry. |
+| `days` | Days to read (1 to 730). Default: the horizon of the options (183). |
+
+```yaml
+action: haarr.get_upcoming
+data:
+  config_entry_id: 0123456789abcdef0123456789abcdef
+  days: 7
+response_variable: upcoming
+# upcoming: {count, series: [{series, next_episode, title, date, episodes}],
+#            episodes: [{series, episode, title, air_date, has_file}]}
+```

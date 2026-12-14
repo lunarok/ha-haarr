@@ -2,24 +2,56 @@
 
 🇫🇷 [Lire en français](README.fr.md)
 
-Home Assistant custom integration for the *arr applications: **Prowlarr** and
-**Sonarr** first, with Radarr, Lidarr and Readarr to follow.
+<img src="docs/brand/icon.svg" alt="HAarr icon" width="96" align="right">
 
-> **Work in progress.** This repository currently holds the project skeleton and its
-> CI. The first functional release will be 0.1.
+Home Assistant custom integration for the *arr applications: **Prowlarr** and
+**Sonarr** today, built so that Radarr, Lidarr and Readarr can be added later.
 
 HAarr is not affiliated with, nor endorsed by, the Servarr projects.
+
+## What it gives you
+
+**Prowlarr**
+
+- Public indexers not added yet (filtered by language, without adult categories),
+  with their site link: ideal to spot a new indexer worth adding.
+- Active indexers and indexers disabled after failures.
+- Health of the application, with one Home Assistant repair per reported problem.
+- Buttons: refresh, test all indexers, sync the applications.
+- Action `haarr.get_unadded_indexers` with filters per call.
+
+**Sonarr**
+
+- Upcoming series over 6 months: next episode, date and number of announced
+  episodes for each series.
+- Upcoming episodes, wanted (missing) episodes grouped by series, download queue
+  with progress, number of series, calendar of the episodes.
+- Health with repairs, buttons to search the missing episodes and sync RSS.
+- Action `haarr.get_upcoming`.
+
+Everything is configured from the UI, and every text is available in English and
+French.
 
 ## Requirements
 
 - Home Assistant 2026.10 or later.
-- HACS.
+- Prowlarr 1.0 or later, Sonarr 4.0 or later, and their API key.
 
 ## Installation (HACS)
 
 1. In HACS, add `https://github.com/lunarok/ha-haarr` as a custom repository of type
    *Integration*.
 2. Install **HAarr** and restart Home Assistant.
+3. **Settings → Devices & services → Add integration → HAarr**, once per application.
+
+## Documentation
+
+- [Installation](docs/en/installation.md)
+- [Configuration and options](docs/en/configuration.md)
+- [Entities](docs/en/entities.md)
+- [Actions](docs/en/actions.md)
+- [Dashboard examples](docs/en/dashboards.md)
+- [Troubleshooting and FAQ](docs/en/troubleshooting.md)
 
 ## Contributing
 
