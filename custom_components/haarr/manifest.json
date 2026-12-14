@@ -1,15 +1,21 @@
 {
   "domain": "haarr",
   "name": "HAarr",
+  "after_dependencies": [
+    "frontend"
+  ],
   "codeowners": [
     "@lunarok"
   ],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": [
+    "http",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/lunarok/ha-haarr",
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/lunarok/ha-haarr/issues",
   "requirements": [],
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

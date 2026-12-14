@@ -99,5 +99,7 @@ def mock_sonarr(aioclient_mock: AiohttpClientMocker, **kwargs: Any) -> None:
         ("wanted/missing", "sonarr_wanted.json"),
         ("queue", "sonarr_queue.json"),
         ("series", "sonarr_series.json"),
+        ("rootfolder", "sonarr_rootfolder.json"),
+        ("diskspace", "sonarr_diskspace.json"),
     ):
         aioclient_mock.get(f"{base}/{path}", json=load_fixture(name))

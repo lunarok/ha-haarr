@@ -277,6 +277,14 @@ class SonarrClient(ArrClient):
         """Return every series of the library."""
         return _as_list(await self.get("/series"))
 
+    async def async_get_root_folders(self) -> list[dict[str, Any]]:
+        """Return the root folders of the library and their free space."""
+        return _as_list(await self.get("/rootfolder"))
+
+    async def async_get_disk_space(self) -> list[dict[str, Any]]:
+        """Return the disks seen by Sonarr, with their free and total space."""
+        return _as_list(await self.get("/diskspace"))
+
     async def async_search_missing(self) -> dict[str, Any]:
         """Search every missing episode."""
         return await self.async_command("MissingEpisodeSearch")

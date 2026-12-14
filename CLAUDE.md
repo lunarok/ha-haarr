@@ -35,6 +35,9 @@ Readarr can be added later. It is not affiliated with the Servarr projects.
 ## Layout
 
 - `custom_components/haarr/`: the integration (manifest, translations, code).
+- `frontend/`: the Lovelace card (TypeScript + Lit, built with esbuild, tested with
+  vitest). `npm run build` writes `custom_components/haarr/frontend/haarr-card.js`,
+  which is committed; CI fails if it is out of date.
 - `tests/`: pytest with `pytest-homeassistant-custom-component`; `tests/scripts/` tests
   the CI scripts.
 - `scripts/`: CI helpers (translations, version bump, release notes, forbidden strings,
@@ -54,6 +57,7 @@ pytest
 python scripts/check_translations.py
 python scripts/check_version.py
 python scripts/check_forbidden.py repo
+cd frontend && npm ci && npm run typecheck && npm test && npm run build
 ```
 
 ## Versions

@@ -29,6 +29,12 @@ HAarr is not affiliated with, nor endorsed by, the Servarr projects.
 - Health with repairs, buttons to search the missing episodes and sync RSS.
 - Action `haarr.get_upcoming`.
 
+**Lovelace card**
+
+- A built-in card with one tab per application: indexers, public indexers not
+  added, upcoming series with posters, downloads, missing episodes, health and free
+  space. Nothing to install: search for **HAarr** in **Add card**.
+
 Everything is configured from the UI, and every text is available in English and
 French.
 
@@ -50,6 +56,7 @@ French.
 - [Configuration and options](docs/en/configuration.md)
 - [Entities](docs/en/entities.md)
 - [Actions](docs/en/actions.md)
+- [The HAarr card](docs/en/card.md)
 - [Dashboard examples](docs/en/dashboards.md)
 - [Troubleshooting and FAQ](docs/en/troubleshooting.md)
 

@@ -33,6 +33,19 @@ def episode_code(season: Any, number: Any) -> str:
         return ""
 
 
+def poster_url(series: dict[str, Any]) -> str | None:
+    """Return the public address of the poster of a series, if Sonarr has one.
+
+    The remote address (TheTVDB artwork) is used: the local one needs the API key.
+    """
+    for image in series.get("images") or []:
+        if isinstance(image, dict) and image.get("coverType") == "poster":
+            url = image.get("remoteUrl")
+            if isinstance(url, str) and url.startswith("https://"):
+                return url
+    return None
+
+
 @dataclass(frozen=True, slots=True)
 class Episode:
     """An episode, as used by the sensors, the calendar and the actions."""
@@ -45,6 +58,7 @@ class Episode:
     runtime: int
     has_file: bool
     overview: str
+    poster: str | None = None
 
     @classmethod
     def from_api(cls, item: dict[str, Any]) -> Episode:
@@ -60,6 +74,7 @@ class Episode:
             runtime=int(series.get("runtime") or DEFAULT_RUNTIME),
             has_file=bool(item.get("hasFile")),
             overview=str(item.get("overview") or ""),
+            poster=poster_url(series),
         )
 
     @property
@@ -85,10 +100,13 @@ def parse_episodes(items: list[dict[str, Any]]) -> list[Episode]:
     return episodes
 
 
-def upcoming_series(episodes: list[Episode]) -> list[dict[str, Any]]:
+def upcoming_series(
+    episodes: list[Episode], *, details: bool = False
+) -> list[dict[str, Any]]:
     """Group episodes by series: next episode, its local date, episode count.
 
-    Sorted by the date of the next episode, as the former template did.
+    Sorted by the date of the next episode, as the former template did. With
+    ``details`` (for the card), the air instant and the poster are added.
     """
     grouped: dict[str, dict[str, Any]] = {}
     for episode in episodes:
@@ -102,6 +120,13 @@ def upcoming_series(episodes: list[Episode]) -> list[dict[str, Any]]:
                 "date": local.date().isoformat() if local else None,
                 "episodes": 1,
             }
+            if details:
+                grouped[episode.series] |= {
+                    "air_date": episode.air_date.isoformat()
+                    if episode.air_date
+                    else None,
+                    "poster": episode.poster,
+                }
         else:
             entry["episodes"] += 1
     return list(grouped.values())
@@ -138,19 +163,59 @@ def _queue_item(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def root_folder_space(
+    folders: list[dict[str, Any]], disks: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Return the free and total space of each root folder, in bytes.
+
+    The total comes from the disk that holds the folder (longest matching path).
+    """
+    result: list[dict[str, Any]] = []
+    for folder in folders:
+        path = str(folder.get("path") or "")
+        if not path:
+            continue
+        disk = max(
+            (
+                d
+                for d in disks
+                if (mount := str(d.get("path") or ""))
+                and (path == mount or path.startswith(mount.rstrip("/") + "/"))
+            ),
+            key=lambda d: len(str(d.get("path"))),
+            default=None,
+        )
+        free = folder.get("freeSpace")
+        if free is None and disk is not None:
+            free = disk.get("freeSpace")
+        total = disk.get("totalSpace") if disk is not None else None
+        result.append(
+            {
+                "path": path,
+                "free": free,
+                "total": total,
+                "free_percent": round(free / total * 100, 1)
+                if isinstance(free, int | float) and total
+                else None,
+            }
+        )
+    return result
+
+
 @dataclass(slots=True)
 class LibraryData:
-    """Wanted episodes, queue and series count."""
+    """Wanted episodes, queue, series count and free space."""
 
     wanted_total: int = 0
     wanted: list[dict[str, Any]] = field(default_factory=list)
     queue_total: int = 0
     queue: list[dict[str, Any]] = field(default_factory=list)
     series_count: int = 0
+    disk_space: list[dict[str, Any]] = field(default_factory=list)
 
 
 class LibraryCoordinator(HaarrCoordinator[LibraryData]):
-    """Read the wanted episodes, the queue and the series (15 min)."""
+    """Read the wanted episodes, the queue, the series and the space (15 min)."""
 
     client: SonarrClient
 
@@ -158,10 +223,12 @@ class LibraryCoordinator(HaarrCoordinator[LibraryData]):
         max_items = int(
             self.config_entry.options.get(CONF_MAX_ITEMS, DEFAULT_MAX_ITEMS)
         )
-        wanted, queue, series = await asyncio.gather(
+        wanted, queue, series, folders, disks = await asyncio.gather(
             self.client.async_get_wanted_missing(WANTED_PAGE_SIZE),
             self.client.async_get_queue(max_items),
             self.client.async_get_series(),
+            self.client.async_get_root_folders(),
+            self.client.async_get_disk_space(),
         )
         records = [r for r in queue.get("records") or [] if isinstance(r, dict)]
         return LibraryData(
@@ -172,6 +239,7 @@ class LibraryCoordinator(HaarrCoordinator[LibraryData]):
             queue_total=int(queue.get("totalRecords") or len(records)),
             queue=[_queue_item(record) for record in records],
             series_count=len(series),
+            disk_space=root_folder_space(folders, disks),
         )
 
 
