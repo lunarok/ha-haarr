@@ -6,6 +6,44 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.5.0] - 2026-12-14
+
+### English
+
+#### New features
+- **Radarr support** (Radarr 5.0 or later): add it like Prowlarr and Sonarr, by choosing **Radarr** when adding HAarr.
+- Radarr sensors: upcoming movies (next release in cinemas, digital or physical, over the horizon), upcoming releases, missing movies (monitored, released, without a file), queue with progress, number of movies, and free space of each root folder (disabled by default).
+- Radarr calendar **Releases**: one all-day event per release of a monitored movie.
+- Radarr buttons: search missing movies, RSS sync, refresh.
+- `haarr.run_command` accepts the Radarr commands `missing_movies_search`, `movies_search`, `refresh_movie`, `rescan_movie`, `rss_sync`, `backup` and `check_health`, with a new `movie_id` field.
+- `haarr.get_upcoming` also reads the Radarr calendar (movies and releases).
+- The `haarr_download_completed` event is also fired when a Radarr download is imported (`movie`, `year`, `release`).
+- The card has a Radarr tab: upcoming movies with posters, downloads, missing movies, health and free space.
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+- **Prise en charge de Radarr** (Radarr 5.0 ou plus récent) : il s'ajoute comme Prowlarr et Sonarr, en choisissant **Radarr** à l'ajout de HAarr.
+- Capteurs Radarr : films à venir (prochaine sortie au cinéma, en numérique ou en physique, sur l'horizon), sorties à venir, films manquants (surveillés, sortis, sans fichier), file d'attente avec l'avancement, nombre de films, et espace libre de chaque dossier racine (désactivé par défaut).
+- Calendrier Radarr **Sorties** : un événement sur la journée par sortie d'un film surveillé.
+- Boutons Radarr : rechercher les films manquants, synchro RSS, relire.
+- `haarr.run_command` accepte les commandes Radarr `missing_movies_search`, `movies_search`, `refresh_movie`, `rescan_movie`, `rss_sync`, `backup` et `check_health`, avec un nouveau champ `movie_id`.
+- `haarr.get_upcoming` lit aussi le calendrier Radarr (films et sorties).
+- L'événement `haarr_download_completed` est aussi déclenché quand un téléchargement Radarr est importé (`movie`, `year`, `release`).
+- La carte a un onglet Radarr : films à venir avec affiches, téléchargements, films manquants, santé et espace libre.
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+Aucun.
+
 ## [0.4.0] - 2026-12-14
 
 ### English
