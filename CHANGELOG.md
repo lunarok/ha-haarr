@@ -6,6 +6,40 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.2.0] - 2026-12-14
+
+### English
+
+#### New features
+- **HAarr Lovelace card** (`custom:haarr-card`), served and loaded by the integration itself: no Lovelace resource to add, and a versioned address so browsers pick up each new version. It appears in **Add card** with a full visual editor.
+- One tab per application (`entries`, or `entry` for one). Prowlarr: active / failing / health pills, failing indexers, public indexers not added (language, protocol, site link), **Test all** and **Refresh** buttons. Sonarr: upcoming series with posters, next episode, relative date and announced count; downloads with progress bars and time left; missing episodes by series with a **Search** button; **RSS sync** and **Refresh** buttons.
+- Health messages with a link to the application's help, and free space of each Sonarr root folder.
+- Options: `title`, `sections` (choice and order), `max_items`, `show_posters`. English and French texts, Home Assistant theme and dark mode, mobile layout.
+- Websocket commands `haarr/entries` and `haarr/card_data`: complete lists for the card, without large state attributes.
+- Documentation of the card in English and French.
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+None. HAarr now depends on the `http` and `websocket_api` integrations (always present in Home Assistant).
+
+### Français
+
+#### Nouveautés
+- **Carte Lovelace HAarr** (`custom:haarr-card`), servie et chargée par l'intégration elle-même : aucune ressource Lovelace à ajouter, et une adresse versionnée pour que les navigateurs prennent chaque nouvelle version. Elle apparaît dans **Ajouter une carte**, avec un éditeur visuel complet.
+- Un onglet par application (`entries`, ou `entry` pour une seule). Prowlarr : pastilles actifs / en échec / santé, indexeurs en échec, indexeurs publics non ajoutés (langue, protocole, lien du site), boutons **Tester tous** et **Relire**. Sonarr : séries à venir avec affiches, prochain épisode, date relative et nombre annoncé ; téléchargements avec barres d'avancement et temps restant ; épisodes manquants par série avec un bouton **Rechercher** ; boutons **Synchro RSS** et **Relire**.
+- Messages de santé avec un lien vers l'aide de l'application, et espace libre de chaque dossier racine Sonarr.
+- Options : `title`, `sections` (choix et ordre), `max_items`, `show_posters`. Textes en anglais et en français, thème Home Assistant et mode sombre, affichage mobile.
+- Commandes websocket `haarr/entries` et `haarr/card_data` : listes complètes pour la carte, sans gros attributs d'état.
+- Documentation de la carte en anglais et en français.
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+Aucun. HAarr dépend maintenant des intégrations `http` et `websocket_api` (toujours présentes dans Home Assistant).
+
 ## [0.1.1] - 2026-12-14
 
 ### English
