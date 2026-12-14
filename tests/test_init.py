@@ -59,19 +59,24 @@ async def test_setup_unload_and_entities(
     )
     state = hass.states.get(health_id)
     assert state.state == STATE_ON
-    assert len(state.attributes["messages"]) == 2
+    assert len(state.attributes["messages"]) == 4
     assert state.attributes["messages"][0]["wiki_url"].startswith("https://")
-    assert state.attributes["messages"][1]["wiki_url"] is None
+    assert state.attributes["messages"][2]["wiki_url"] is None
 
     version_id = entity_registry.async_get_entity_id(
         "sensor", DOMAIN, f"{entry.entry_id}_version"
     )
     assert hass.states.get(version_id).state == "2.3.0.5236"
 
-    # One repair for the warning, none for the notice.
+    # One repair for the error; none for the notice, the ignored Allowed Hosts
+    # check and the indexer failing for less than 3 days.
     issues = [i for i in issue_registry.issues.values() if i.domain == DOMAIN]
     assert len(issues) == 1
-    assert issues[0].translation_placeholders["message"].startswith("Indexers")
+    assert (
+        issues[0]
+        .translation_placeholders["message"]
+        .startswith("Indexers have no definition")
+    )
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED

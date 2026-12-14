@@ -6,6 +6,32 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.1.1] - 2026-12-14
+
+### English
+
+#### New features
+- Option **Indexer failure delay** (3 days by default, 0 for at once): an indexer failure reported by Prowlarr or Sonarr only turns the Health sensor on and raises a repair once an indexer has kept failing for that long.
+- Option **Ignored health checks** (Allowed Hosts by default): those checks never turn the Health sensor on nor raise a repair. Every message stays in the `messages` attribute.
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+- The Allowed Hosts check no longer raises a repair by default; remove it from the ignored checks to get it back.
+
+### Français
+
+#### Nouveautés
+- Option **Délai avant alerte d'indexeur en échec** (3 jours par défaut, 0 pour tout de suite) : un indexeur en échec signalé par Prowlarr ou Sonarr n'active le capteur Santé et ne crée une réparation qu'après ce délai d'échec continu.
+- Option **Contrôles de santé ignorés** (Allowed Hosts par défaut) : ces contrôles n'activent jamais le capteur Santé et ne créent pas de réparation. Tous les messages restent dans l'attribut `messages`.
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+- Le contrôle Allowed Hosts ne crée plus de réparation par défaut ; retirez-le des contrôles ignorés pour le retrouver.
+
 ## [0.1.0] - 2026-12-14
 
 ### English

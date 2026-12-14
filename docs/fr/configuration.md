@@ -37,6 +37,8 @@ Menu de l'entrée **Configurer**. L'enregistrement recharge l'entrée.
 | Option | Par défaut | Description |
 |---|---|---|
 | Rafraîchissement de l'état et de la santé | 15 min | Version, contrôles de santé et, pour Prowlarr, les indexeurs actifs et en échec ; pour Sonarr, les épisodes recherchés, la file d'attente et les séries. |
+| Délai avant alerte d'indexeur en échec | 3 jours | Les applications signalent un indexeur en échec au bout de quelques heures. HAarr n'active le capteur de santé et ne crée une réparation qu'après ce nombre de jours d'échec continu (0 : tout de suite). |
+| Contrôles de santé ignorés | `AllowedHostsCheck` | Contrôles de santé (par nom de source) qui n'activent jamais le capteur de santé et ne créent pas de réparation. Ils restent listés dans l'attribut `messages`. |
 
 ### Prowlarr
 

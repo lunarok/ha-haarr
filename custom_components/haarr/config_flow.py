@@ -42,7 +42,9 @@ from .const import (
     CONF_CALENDAR_INTERVAL,
     CONF_EXCLUDE_ADULT,
     CONF_HORIZON_DAYS,
+    CONF_IGNORED_HEALTH_CHECKS,
     CONF_INCLUDE_SEMI_PRIVATE,
+    CONF_INDEXER_FAILURE_DAYS,
     CONF_LANGUAGES,
     CONF_MAX_ITEMS,
     CONF_STATUS_INTERVAL,
@@ -50,12 +52,15 @@ from .const import (
     CONF_UPCOMING_DAYS,
     DEFAULT_CALENDAR_INTERVAL,
     DEFAULT_HORIZON_DAYS,
+    DEFAULT_IGNORED_HEALTH_CHECKS,
+    DEFAULT_INDEXER_FAILURE_DAYS,
     DEFAULT_LANGUAGES,
     DEFAULT_MAX_ITEMS,
     DEFAULT_STATUS_INTERVAL,
     DEFAULT_UNADDED_INTERVAL,
     DEFAULT_UPCOMING_DAYS,
     DOMAIN,
+    HEALTH_CHECK_OPTIONS,
     LOGGER,
     AppType,
 )
@@ -253,6 +258,27 @@ def options_schema(app_type: AppType) -> vol.Schema:
     fields: dict[Any, Any] = {
         vol.Required(CONF_STATUS_INTERVAL, default=DEFAULT_STATUS_INTERVAL): _minutes(
             1440
+        ),
+        vol.Required(
+            CONF_INDEXER_FAILURE_DAYS, default=DEFAULT_INDEXER_FAILURE_DAYS
+        ): NumberSelector(
+            NumberSelectorConfig(
+                min=0,
+                max=60,
+                step=0.5,
+                unit_of_measurement="d",
+                mode=NumberSelectorMode.BOX,
+            )
+        ),
+        vol.Required(
+            CONF_IGNORED_HEALTH_CHECKS, default=DEFAULT_IGNORED_HEALTH_CHECKS
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=HEALTH_CHECK_OPTIONS,
+                multiple=True,
+                custom_value=True,
+                sort=True,
+            )
         ),
     }
     if app_type is AppType.PROWLARR:

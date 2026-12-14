@@ -177,6 +177,10 @@ class ArrClient:
         """Return the problems reported by the application."""
         return _as_list(await self.get("/health"))
 
+    async def async_get_indexer_status(self) -> list[dict[str, Any]]:
+        """Return the indexers disabled after failures."""
+        return _as_list(await self.get("/indexerstatus"))
+
     async def async_command(self, name: str, **body: Any) -> dict[str, Any]:
         """Queue a command (task) in the application."""
         return await self.request("POST", "/command", json={"name": name, **body})
@@ -206,10 +210,6 @@ class ProwlarrClient(ArrClient):
         return _as_list(
             await self.request("GET", "/indexer/schema", request_timeout=90)
         )
-
-    async def async_get_indexer_status(self) -> list[dict[str, Any]]:
-        """Return the indexers disabled after failures."""
-        return _as_list(await self.get("/indexerstatus"))
 
     async def async_test_all_indexers(self) -> list[dict[str, Any]]:
         """Test every indexer; Prowlarr answers HTTP 400 when one fails."""
