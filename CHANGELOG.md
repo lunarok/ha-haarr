@@ -6,6 +6,34 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.4.0] - 2026-12-14
+
+### English
+
+#### New features
+- Add a public indexer to Prowlarr from the card: administrators get an **Add** button on each row of the "public indexers not added" list. It asks for confirmation, then shows whether Prowlarr accepted the indexer.
+- New action `haarr.add_indexer` (admin users only): adds a public indexer from its Prowlarr definition with its default settings (enabled, first site address, first sync profile). Prowlarr tests the indexer before saving it; on failure nothing is added and the action returns Prowlarr's message. Private and semi-private indexers are refused.
+- The unadded indexers list now gives each indexer's `definition_name`.
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+- Ajout d'un indexeur public à Prowlarr depuis la carte : les administrateurs ont un bouton **Ajouter** sur chaque ligne de la liste « indexeurs publics non ajoutés ». Il demande une confirmation, puis affiche si Prowlarr a accepté l'indexeur.
+- Nouvelle action `haarr.add_indexer` (administrateurs seulement) : ajoute un indexeur public depuis sa définition Prowlarr avec ses réglages par défaut (activé, première adresse du site, premier profil de synchronisation). Prowlarr teste l'indexeur avant de l'enregistrer ; en cas d'échec rien n'est ajouté et l'action renvoie le message de Prowlarr. Les indexeurs privés et semi-privés sont refusés.
+- La liste des indexeurs non ajoutés donne maintenant le `definition_name` de chaque indexeur.
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+Aucun.
+
 ## [0.3.0] - 2026-12-14
 
 ### English
