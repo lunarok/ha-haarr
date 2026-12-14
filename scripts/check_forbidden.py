@@ -13,7 +13,10 @@ import subprocess
 import sys
 
 # Built from pieces so that this file does not match its own patterns.
-_DOMAIN = "claude" + r"\." + "ai"
+# The bare product page (domain + "/code", nothing after it) is tolerated: the
+# tool that opens pull requests appends it as a footer. Any longer path, such as
+# a conversation, session or project link, is rejected.
+_DOMAIN = "claude" + r"\." + "ai" + r"(?!/code(?![/\w?#=&%-]))"
 _TRAILER = "Claude" + "-Session" + ":"
 PATTERNS = (
     (re.compile(_DOMAIN, re.IGNORECASE), "a link to the Claude web app"),

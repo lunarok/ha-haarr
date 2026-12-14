@@ -16,8 +16,9 @@ Readarr can be added later. It is not affiliated with the Servarr projects.
    "Living room"). Recorded fixtures must be anonymised.
 2. **No link to a Claude conversation.** Never write the claude[.]ai domain or a
    `Claude-Session` trailer line in commits, pull request titles or bodies, releases,
-   docs or code. CI (`scripts/check_forbidden.py`) fails on them. A `Co-Authored-By`
-   trailer is fine.
+   docs or code. CI (`scripts/check_forbidden.py`) fails on them. Only exception: the
+   generic product link (the domain followed by `/code` and nothing else), which the
+   tool opening pull requests appends as a footer. A `Co-Authored-By` trailer is fine.
 3. **Every pull request is a release.** Bump `version` in
    `custom_components/haarr/manifest.json` (SemVer, above the latest `v*` tag) and fill
    in both the `## English` and `## Français` sections of the pull request template.
