@@ -38,6 +38,8 @@ Entry menu **Configure**. Saving reloads the entry.
 | Option | Default | Description |
 |---|---|---|
 | Status and health refresh | 15 min | Version, health checks and, for Prowlarr, the active and failing indexers; for Sonarr, the wanted episodes, the queue and the series. |
+| Indexer failure delay | 3 days | The applications report an indexer as failing after a few hours. HAarr turns the health sensor on and raises a repair only once an indexer has kept failing for this many days (0: at once). |
+| Ignored health checks | `AllowedHostsCheck` | Health checks (by source name) that never turn the health sensor on nor raise a repair. They stay listed in the `messages` attribute. |
 
 ### Prowlarr
 

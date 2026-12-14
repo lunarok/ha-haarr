@@ -63,6 +63,8 @@
         "title": "Options",
         "data": {
           "status_interval": "Status and health refresh",
+          "indexer_failure_days": "Indexer failure delay",
+          "ignored_health_checks": "Ignored health checks",
           "unadded_interval": "Unadded indexers refresh",
           "languages": "Languages",
           "exclude_adult": "Exclude adult indexers",
@@ -74,6 +76,8 @@
         },
         "data_description": {
           "status_interval": "Minutes between two reads of the version, the health checks and the indexers.",
+          "indexer_failure_days": "Days an indexer must keep failing before the health sensor and a repair report it (0: at once).",
+          "ignored_health_checks": "Health checks of the application that never turn the health sensor on nor raise a repair. They stay listed in the attributes.",
           "unadded_interval": "Hours between two reads of the public indexers not added yet (the full list of definitions is large).",
           "languages": "Keep the indexers whose language starts with one of these codes. Leave empty to keep every language.",
           "exclude_adult": "Leave out the indexers that have an adult category (6000-6999).",

@@ -14,6 +14,28 @@ CONF_APP_TYPE: Final = "app_type"
 # Options shared by every application.
 CONF_STATUS_INTERVAL: Final = "status_interval"
 DEFAULT_STATUS_INTERVAL: Final = 15  # minutes
+CONF_INDEXER_FAILURE_DAYS: Final = "indexer_failure_days"
+DEFAULT_INDEXER_FAILURE_DAYS: Final = 3
+CONF_IGNORED_HEALTH_CHECKS: Final = "ignored_health_checks"
+DEFAULT_IGNORED_HEALTH_CHECKS: Final = ["AllowedHostsCheck"]
+# Health checks reporting indexers disabled after failures: they only become a
+# problem once an indexer has been failing for the configured number of days.
+INDEXER_FAILURE_CHECKS: Final = frozenset(
+    {"IndexerStatusCheck", "IndexerLongTermStatusCheck"}
+)
+# Health checks offered in the options (any other source can be typed).
+HEALTH_CHECK_OPTIONS: Final = [
+    "AllowedHostsCheck",
+    "ApplicationLongTermStatusCheck",
+    "DownloadClientStatusCheck",
+    "IndexerLongTermStatusCheck",
+    "IndexerNoDefinitionCheck",
+    "IndexerStatusCheck",
+    "NotificationStatusCheck",
+    "ProxyCheck",
+    "RootFolderCheck",
+    "UpdateCheck",
+]
 
 # Prowlarr options.
 CONF_UNADDED_INTERVAL: Final = "unadded_interval"

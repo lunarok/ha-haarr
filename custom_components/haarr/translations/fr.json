@@ -63,6 +63,8 @@
         "title": "Options",
         "data": {
           "status_interval": "Rafraîchissement de l'état et de la santé",
+          "indexer_failure_days": "Délai avant alerte d'indexeur en échec",
+          "ignored_health_checks": "Contrôles de santé ignorés",
           "unadded_interval": "Rafraîchissement des indexeurs non ajoutés",
           "languages": "Langues",
           "exclude_adult": "Exclure les indexeurs adultes",
@@ -74,6 +76,8 @@
         },
         "data_description": {
           "status_interval": "Minutes entre deux lectures de la version, des contrôles de santé et des indexeurs.",
+          "indexer_failure_days": "Nombre de jours d'échec d'un indexeur avant que le capteur de santé et une réparation le signalent (0 : tout de suite).",
+          "ignored_health_checks": "Contrôles de santé de l'application qui n'activent jamais le capteur de santé et ne créent pas de réparation. Ils restent listés dans les attributs.",
           "unadded_interval": "Heures entre deux lectures des indexeurs publics non ajoutés (la liste complète des définitions est volumineuse).",
           "languages": "Garder les indexeurs dont la langue commence par l'un de ces codes. Laisser vide pour toutes les langues.",
           "exclude_adult": "Écarter les indexeurs qui ont une catégorie adulte (6000 à 6999).",
