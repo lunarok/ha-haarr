@@ -153,8 +153,14 @@ class StatusCoordinator(HaarrCoordinator[StatusData]):
         if data.indexer_failure_days > 0 and any(
             item.get("source") in INDEXER_FAILURE_CHECKS for item in health
         ):
-            data.failing_since = oldest_failure(
-                await self.client.async_get_indexer_status()
-            )
+            try:
+                statuses = await self.client.async_get_indexer_status()
+            except ArrAuthError:
+                raise
+            except ArrError as err:
+                # Not every application serves this endpoint.
+                LOGGER.debug("%s: no indexer status: %s", self.config_entry.title, err)
+            else:
+                data.failing_since = oldest_failure(statuses)
         async_update_health_issues(self.hass, self.config_entry, data.problems)
         return data
