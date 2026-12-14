@@ -6,6 +6,32 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.1.0] - 2026-12-14
+
+### English
+
+#### New features
+- First testable release: Prowlarr (unadded public indexers, active and failing indexers, health, buttons, action) and Sonarr (upcoming series and episodes, wanted, queue, series, calendar, health, buttons, action).
+- Documentation in English and French: installation, configuration and options, entities, actions with YAML examples, dashboard examples, troubleshooting and FAQ.
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+- Première version testable : Prowlarr (indexeurs publics non ajoutés, indexeurs actifs et en échec, santé, boutons, action) et Sonarr (séries et épisodes à venir, recherchés, file d'attente, séries, calendrier, santé, boutons, action).
+- Documentation en anglais et en français : installation, configuration et options, entités, actions avec exemples YAML, exemples de tableaux de bord, dépannage et FAQ.
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+Aucun.
+
 ## [0.0.4] - 2026-12-14
 
 ### English
