@@ -114,14 +114,14 @@
     },
     "command": {
       "options": {
-        "ApplicationIndexerSync": "Synchroniser les indexeurs vers les applications (Prowlarr)",
-        "Backup": "Sauvegarder l'application",
-        "CheckHealth": "Vérifier la santé",
-        "MissingEpisodeSearch": "Rechercher les épisodes manquants (Sonarr)",
-        "RefreshSeries": "Actualiser les séries (Sonarr)",
-        "RescanSeries": "Réanalyser les dossiers des séries (Sonarr)",
-        "RssSync": "Synchro RSS (Sonarr)",
-        "SeriesSearch": "Rechercher une série (Sonarr, identifiant de série obligatoire)"
+        "application_indexer_sync": "Synchroniser les indexeurs vers les applications (Prowlarr)",
+        "backup": "Sauvegarder l'application",
+        "check_health": "Vérifier la santé",
+        "missing_episode_search": "Rechercher les épisodes manquants (Sonarr)",
+        "refresh_series": "Actualiser les séries (Sonarr)",
+        "rescan_series": "Réanalyser les dossiers des séries (Sonarr)",
+        "rss_sync": "Synchro RSS (Sonarr)",
+        "series_search": "Rechercher une série (Sonarr, identifiant de série obligatoire)"
       }
     }
   },

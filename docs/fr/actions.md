@@ -68,20 +68,20 @@ acceptées ; toute autre est refusée.
 
 | Application | Commandes |
 |---|---|
-| Prowlarr | `ApplicationIndexerSync`, `Backup`, `CheckHealth` |
-| Sonarr | `Backup`, `CheckHealth`, `MissingEpisodeSearch`, `RefreshSeries`, `RescanSeries`, `RssSync`, `SeriesSearch` |
+| Prowlarr | `application_indexer_sync`, `backup`, `check_health` |
+| Sonarr | `backup`, `check_health`, `missing_episode_search`, `refresh_series`, `rescan_series`, `rss_sync`, `series_search` |
 
 | Champ | Description |
 |---|---|
 | `config_entry_id` | L'entrée HAarr. |
 | `command` | La commande. |
-| `series_id` | Identifiant Sonarr de la série, pour `RefreshSeries`, `RescanSeries` (toutes les séries s'il est absent) et `SeriesSearch` (obligatoire). |
+| `series_id` | Identifiant Sonarr de la série, pour `refresh_series`, `rescan_series` (toutes les séries s'il est absent) et `series_search` (obligatoire). |
 
 ```yaml
 action: haarr.run_command
 data:
   config_entry_id: 0123456789abcdef0123456789abcdef
-  command: SeriesSearch
+  command: series_search
   series_id: 12
 response_variable: commande   # facultatif : {id, name, status}
 ```

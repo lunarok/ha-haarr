@@ -43,19 +43,19 @@ run_command:
           integration: haarr
     command:
       required: true
-      example: RssSync
+      example: rss_sync
       selector:
         select:
           translation_key: command
           options:
-            - ApplicationIndexerSync
-            - Backup
-            - CheckHealth
-            - MissingEpisodeSearch
-            - RefreshSeries
-            - RescanSeries
-            - RssSync
-            - SeriesSearch
+            - application_indexer_sync
+            - backup
+            - check_health
+            - missing_episode_search
+            - refresh_series
+            - rescan_series
+            - rss_sync
+            - series_search
     series_id:
       required: false
       example: 12

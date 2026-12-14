@@ -114,14 +114,14 @@
     },
     "command": {
       "options": {
-        "ApplicationIndexerSync": "Sync the indexers to the applications (Prowlarr)",
-        "Backup": "Back up the application",
-        "CheckHealth": "Check the health",
-        "MissingEpisodeSearch": "Search the missing episodes (Sonarr)",
-        "RefreshSeries": "Refresh the series (Sonarr)",
-        "RescanSeries": "Rescan the series folders (Sonarr)",
-        "RssSync": "RSS sync (Sonarr)",
-        "SeriesSearch": "Search one series (Sonarr, series id required)"
+        "application_indexer_sync": "Sync the indexers to the applications (Prowlarr)",
+        "backup": "Back up the application",
+        "check_health": "Check the health",
+        "missing_episode_search": "Search the missing episodes (Sonarr)",
+        "refresh_series": "Refresh the series (Sonarr)",
+        "rescan_series": "Rescan the series folders (Sonarr)",
+        "rss_sync": "RSS sync (Sonarr)",
+        "series_search": "Search one series (Sonarr, series id required)"
       }
     }
   },

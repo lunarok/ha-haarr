@@ -167,7 +167,7 @@ async def test_run_command(
     response = await hass.services.async_call(
         DOMAIN,
         "run_command",
-        {"config_entry_id": entry.entry_id, "command": "SeriesSearch", "series_id": 3},
+        {"config_entry_id": entry.entry_id, "command": "series_search", "series_id": 3},
         blocking=True,
         return_response=True,
     )
@@ -177,16 +177,16 @@ async def test_run_command(
     await hass.services.async_call(
         DOMAIN,
         "run_command",
-        {"config_entry_id": entry.entry_id, "command": "RssSync"},
+        {"config_entry_id": entry.entry_id, "command": "rss_sync"},
         blocking=True,
     )
     assert aioclient_mock.mock_calls[-1][2] == {"name": "RssSync"}
 
     for data, key in (
-        ({"command": "ApplicationIndexerSync"}, "command_not_allowed"),
+        ({"command": "application_indexer_sync"}, "command_not_allowed"),
         ({"command": "DeleteEverything"}, "command_not_allowed"),
-        ({"command": "SeriesSearch"}, "series_id_required"),
-        ({"command": "RssSync", "series_id": 3}, "series_id_not_used"),
+        ({"command": "series_search"}, "series_id_required"),
+        ({"command": "rss_sync", "series_id": 3}, "series_id_not_used"),
     ):
         with pytest.raises(ServiceValidationError) as err:
             await hass.services.async_call(

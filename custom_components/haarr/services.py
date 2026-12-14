@@ -54,22 +54,33 @@ ATTR_COMMAND = "command"
 ATTR_SERIES_ID = "series_id"
 
 # Commands that run_command may start, per application. No free command.
+# Option value (snake case, translated in the UI) -> command name of the API.
+COMMANDS: dict[str, str] = {
+    "application_indexer_sync": "ApplicationIndexerSync",
+    "backup": "Backup",
+    "check_health": "CheckHealth",
+    "missing_episode_search": "MissingEpisodeSearch",
+    "refresh_series": "RefreshSeries",
+    "rescan_series": "RescanSeries",
+    "rss_sync": "RssSync",
+    "series_search": "SeriesSearch",
+}
 ALLOWED_COMMANDS: dict[AppType, frozenset[str]] = {
-    AppType.PROWLARR: frozenset({"ApplicationIndexerSync", "Backup", "CheckHealth"}),
+    AppType.PROWLARR: frozenset({"application_indexer_sync", "backup", "check_health"}),
     AppType.SONARR: frozenset(
         {
-            "Backup",
-            "CheckHealth",
-            "MissingEpisodeSearch",
-            "RefreshSeries",
-            "RescanSeries",
-            "RssSync",
-            "SeriesSearch",
+            "backup",
+            "check_health",
+            "missing_episode_search",
+            "refresh_series",
+            "rescan_series",
+            "rss_sync",
+            "series_search",
         }
     ),
 }
-# Commands that act on one series (``seriesId``); required for SeriesSearch.
-SERIES_COMMANDS = frozenset({"RefreshSeries", "RescanSeries", "SeriesSearch"})
+# Commands that act on one series (``seriesId``); required for series_search.
+SERIES_COMMANDS = frozenset({"refresh_series", "rescan_series", "series_search"})
 
 RUN_COMMAND_SCHEMA = vol.Schema(
     {
@@ -186,20 +197,22 @@ async def _run_command(call: ServiceCall) -> ServiceResponse:
                 translation_placeholders={"command": command},
             )
         body["seriesId"] = series_id
-    elif command == "SeriesSearch":
+    elif command == "series_search":
         raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="series_id_required",
             translation_placeholders={"command": command},
         )
     try:
-        result = await entry.runtime_data.client.async_command(command, **body)
+        result = await entry.runtime_data.client.async_command(
+            COMMANDS[command], **body
+        )
     except ArrError as err:
         raise action_failed(entry, err) from err
     result = result if isinstance(result, dict) else {}
     return {
         "id": result.get("id"),
-        "name": result.get("name") or command,
+        "name": result.get("name") or COMMANDS[command],
         "status": result.get("status"),
     }
 
