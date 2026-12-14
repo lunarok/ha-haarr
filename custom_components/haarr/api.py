@@ -7,6 +7,7 @@ One subclass per application adds its own endpoints.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from http import HTTPStatus
 import re
 from typing import Any, ClassVar
@@ -80,6 +81,16 @@ def _as_list(value: Any) -> list[dict[str, Any]]:
     if not isinstance(value, list):
         return []
     return [item for item in value if isinstance(item, dict)]
+
+
+def _as_dict(value: Any) -> dict[str, Any]:
+    """Return a JSON object, or an empty one."""
+    return value if isinstance(value, dict) else {}
+
+
+def _iso(value: datetime) -> str:
+    """Format an aware datetime for the API (UTC, ISO 8601)."""
+    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class ArrClient:
@@ -221,6 +232,58 @@ class SonarrClient(ArrClient):
 
     app_type = AppType.SONARR
     api_version = 3
+
+    async def async_get_calendar(
+        self, start: datetime, end: datetime
+    ) -> list[dict[str, Any]]:
+        """Return the monitored episodes airing between two instants."""
+        return _as_list(
+            await self.get(
+                "/calendar",
+                start=_iso(start),
+                end=_iso(end),
+                includeSeries="true",
+                unmonitored="false",
+            )
+        )
+
+    async def async_get_wanted_missing(self, page_size: int) -> dict[str, Any]:
+        """Return the first page of the missing (wanted) episodes."""
+        return _as_dict(
+            await self.get(
+                "/wanted/missing",
+                page=1,
+                pageSize=page_size,
+                includeSeries="true",
+                monitored="true",
+                sortKey="airDateUtc",
+                sortDirection="ascending",
+            )
+        )
+
+    async def async_get_queue(self, page_size: int) -> dict[str, Any]:
+        """Return the first page of the download queue."""
+        return _as_dict(
+            await self.get(
+                "/queue",
+                page=1,
+                pageSize=page_size,
+                includeSeries="true",
+                includeEpisode="true",
+            )
+        )
+
+    async def async_get_series(self) -> list[dict[str, Any]]:
+        """Return every series of the library."""
+        return _as_list(await self.get("/series"))
+
+    async def async_search_missing(self) -> dict[str, Any]:
+        """Search every missing episode."""
+        return await self.async_command("MissingEpisodeSearch")
+
+    async def async_rss_sync(self) -> dict[str, Any]:
+        """Read the RSS feeds of the indexers now."""
+        return await self.async_command("RssSync")
 
 
 CLIENTS: dict[AppType, type[ArrClient]] = {

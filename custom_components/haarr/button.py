@@ -13,7 +13,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import HaarrConfigEntry
-from .api import ArrError, ProwlarrClient
+from .api import ArrError, ProwlarrClient, SonarrClient
 from .const import DOMAIN, AppType
 from .coordinator import StatusCoordinator
 from .entity import HaarrEntity
@@ -33,6 +33,20 @@ def _prowlarr(entry: HaarrConfigEntry) -> ProwlarrClient:
     client = entry.runtime_data.client
     assert isinstance(client, ProwlarrClient)
     return client
+
+
+def _sonarr(entry: HaarrConfigEntry) -> SonarrClient:
+    client = entry.runtime_data.client
+    assert isinstance(client, SonarrClient)
+    return client
+
+
+async def _search_missing(entry: HaarrConfigEntry) -> None:
+    await _sonarr(entry).async_search_missing()
+
+
+async def _rss_sync(entry: HaarrConfigEntry) -> None:
+    await _sonarr(entry).async_rss_sync()
 
 
 async def _test_all_indexers(entry: HaarrConfigEntry) -> None:
@@ -69,6 +83,18 @@ APP_BUTTONS: dict[AppType, tuple[HaarrButtonEntityDescription, ...]] = {
             key="sync_applications",
             translation_key="sync_applications",
             press_fn=_sync_applications,
+        ),
+    ),
+    AppType.SONARR: (
+        HaarrButtonEntityDescription(
+            key="search_missing",
+            translation_key="search_missing",
+            press_fn=_search_missing,
+        ),
+        HaarrButtonEntityDescription(
+            key="rss_sync",
+            translation_key="rss_sync",
+            press_fn=_rss_sync,
         ),
     ),
 }

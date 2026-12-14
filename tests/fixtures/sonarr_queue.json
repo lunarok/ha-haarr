@@ -1,0 +1,29 @@
+{
+  "page": 1,
+  "pageSize": 100,
+  "totalRecords": 2,
+  "records": [
+    {
+      "title": "Example.Show.S02E02.1080p",
+      "size": 1000,
+      "sizeleft": 250,
+      "timeleft": "00:10:00",
+      "estimatedCompletionTime": "2026-12-14T12:10:00Z",
+      "status": "downloading",
+      "trackedDownloadState": "downloading",
+      "episode": {
+        "seasonNumber": 2,
+        "episodeNumber": 2
+      },
+      "series": {
+        "title": "Example Show"
+      }
+    },
+    {
+      "title": "Old.Series.S03E01",
+      "size": 0,
+      "sizeleft": 0,
+      "status": "queued"
+    }
+  ]
+}

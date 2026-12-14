@@ -85,3 +85,16 @@ def mock_prowlarr(aioclient_mock: AiohttpClientMocker, **kwargs: Any) -> None:
     aioclient_mock.get(
         f"{base}/indexerstatus", json=load_fixture("prowlarr_indexerstatus.json")
     )
+
+
+def mock_sonarr(aioclient_mock: AiohttpClientMocker, **kwargs: Any) -> None:
+    """Mock every endpoint read by a Sonarr entry."""
+    mock_status(aioclient_mock, "sonarr", **kwargs)
+    base = URLS["sonarr"]
+    for path, name in (
+        ("calendar", "sonarr_calendar.json"),
+        ("wanted/missing", "sonarr_wanted.json"),
+        ("queue", "sonarr_queue.json"),
+        ("series", "sonarr_series.json"),
+    ):
+        aioclient_mock.get(f"{base}/{path}", json=load_fixture(name))

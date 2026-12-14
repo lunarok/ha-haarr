@@ -16,7 +16,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from custom_components.haarr.const import DOMAIN
 from custom_components.haarr.prowlarr import UnaddedFilter, unadded_indexers
 
-from .conftest import URLS, load_fixture, mock_prowlarr, mock_status
+from .conftest import URLS, load_fixture, mock_prowlarr, mock_sonarr
 
 BASE = URLS["prowlarr"]
 
@@ -234,7 +234,7 @@ async def test_action_validation(
         await call(sonarr.entry_id)
     assert err.value.translation_key == "entry_not_loaded"
 
-    mock_status(aioclient_mock, "sonarr", health=[])
+    mock_sonarr(aioclient_mock, health=[])
     assert await hass.config_entries.async_setup(sonarr.entry_id)
     await hass.async_block_till_done()
     with pytest.raises(ServiceValidationError) as err:
