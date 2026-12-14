@@ -6,6 +6,34 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [1.0.0] - 2026-12-14
+
+### English
+
+#### New features
+- **HAarr 1.0**: Prowlarr, Sonarr and Radarr in Home Assistant, configured from the UI, with sensors, calendars, buttons, actions, events, repairs and a built-in Lovelace card, in English and French. Same features as 0.5.0; this release marks the integration as stable.
+- Documentation reviewed for Radarr: configuration (application choice, example address), installation, actions, card example, FAQ and new Radarr dashboard examples (upcoming movies, missing movies, calendar).
+
+#### Bug fixes
+- Option descriptions now mention Sonarr and Radarr where they apply (status refresh, items kept in the lists).
+- French: the Sonarr button is now named "Rechercher les épisodes manquants", like in English; one error message used the informal form. Entity ids do not change.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+- **HAarr 1.0** : Prowlarr, Sonarr et Radarr dans Home Assistant, configurés depuis l'interface, avec capteurs, calendriers, boutons, actions, événements, réparations et une carte Lovelace intégrée, en anglais et en français. Mêmes fonctions que la 0.5.0 ; cette version marque l'intégration comme stable.
+- Documentation relue pour Radarr : configuration (choix de l'application, adresse d'exemple), installation, actions, exemple de carte, FAQ et nouveaux exemples de tableau de bord Radarr (films à venir, films manquants, calendrier).
+
+#### Corrections
+- Les descriptions des options mentionnent Sonarr et Radarr là où elles s'appliquent (rafraîchissement de l'état, éléments gardés dans les listes).
+- Français : le bouton Sonarr s'appelle maintenant « Rechercher les épisodes manquants », comme en anglais ; un message d'erreur tutoyait. Les identifiants d'entité ne changent pas.
+
+#### Changements cassants
+Aucun.
+
 ## [0.5.0] - 2026-12-14
 
 ### English
