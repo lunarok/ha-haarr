@@ -6,6 +6,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -243,3 +244,49 @@ async def test_options(hass: HomeAssistant, sonarr_entry: MockConfigEntry) -> No
     assert {"calendar_interval", "horizon_days", "upcoming_days", "max_items"} <= (
         schema_keys
     )
+
+
+async def test_optional_endpoints_refused(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    make_entry: Callable[..., MockConfigEntry],
+) -> None:
+    """Free space and indexer status are optional: refusals must not stop setup."""
+    aioclient_mock.get(f"{BASE}/rootfolder", status=404)
+    aioclient_mock.get(f"{BASE}/diskspace", status=500)
+    aioclient_mock.get(f"{BASE}/indexerstatus", status=404)
+    mock_sonarr(
+        aioclient_mock,
+        health=[
+            {
+                "source": "IndexerStatusCheck",
+                "type": "warning",
+                "message": "Indexers unavailable due to failures: Example",
+            }
+        ],
+    )
+    entry = make_entry("sonarr")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.coordinators["library"].data.disk_space == []
+    assert entry.runtime_data.status.data.failing_since is None
+    state = hass.states.get(_entity_id(hass, "sensor", entry, "series"))
+    assert state.state != "unavailable"
+
+
+async def test_optional_endpoint_auth_error(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    make_entry: Callable[..., MockConfigEntry],
+) -> None:
+    """A refused API key on an optional endpoint still asks for a new key."""
+    aioclient_mock.get(f"{BASE}/rootfolder", status=401)
+    mock_sonarr(aioclient_mock)
+    entry = make_entry("sonarr")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR

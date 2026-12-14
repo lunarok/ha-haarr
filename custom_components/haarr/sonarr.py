@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from .api import SonarrClient
+from .api import ArrAuthError, ArrError, SonarrClient
 from .const import (
     CONF_HORIZON_DAYS,
     CONF_MAX_ITEMS,
@@ -17,6 +18,7 @@ from .const import (
     DEFAULT_HORIZON_DAYS,
     DEFAULT_MAX_ITEMS,
     DEFAULT_UPCOMING_DAYS,
+    LOGGER,
 )
 from .coordinator import HaarrCoordinator
 
@@ -202,6 +204,20 @@ def root_folder_space(
     return result
 
 
+async def _optional(name: str, coro: Awaitable[list[dict[str, Any]]]) -> list:
+    """Return an optional list, or nothing if the application refuses it.
+
+    Free space is a bonus for the card: it must never make the entry fail.
+    """
+    try:
+        return await coro
+    except ArrAuthError:
+        raise
+    except ArrError as err:
+        LOGGER.debug("Sonarr %s not available: %s", name, err)
+        return []
+
+
 @dataclass(slots=True)
 class LibraryData:
     """Wanted episodes, queue, series count and free space."""
@@ -227,8 +243,8 @@ class LibraryCoordinator(HaarrCoordinator[LibraryData]):
             self.client.async_get_wanted_missing(WANTED_PAGE_SIZE),
             self.client.async_get_queue(max_items),
             self.client.async_get_series(),
-            self.client.async_get_root_folders(),
-            self.client.async_get_disk_space(),
+            _optional("root folders", self.client.async_get_root_folders()),
+            _optional("disk space", self.client.async_get_disk_space()),
         )
         records = [r for r in queue.get("records") or [] if isinstance(r, dict)]
         return LibraryData(
