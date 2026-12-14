@@ -45,6 +45,10 @@ class ArrResponseError(ArrError):
         self.status = status
 
 
+class ArrValidationError(ArrError):
+    """The application refused the request with its own messages."""
+
+
 class WrongApplicationError(ArrError):
     """The address answers for another application."""
 
@@ -229,6 +233,36 @@ class ProwlarrClient(ArrClient):
     async def async_get_applications(self) -> list[dict[str, Any]]:
         """Return the applications that Prowlarr keeps in sync."""
         return _as_list(await self.get("/applications"))
+
+    async def async_get_app_profiles(self) -> list[dict[str, Any]]:
+        """Return the sync profiles that an indexer can use."""
+        return _as_list(await self.get("/appprofile"))
+
+    async def async_add_indexer(self, indexer: dict[str, Any]) -> dict[str, Any]:
+        """Add an indexer; Prowlarr tests it first and answers HTTP 400 if it fails.
+
+        Raise :class:`ArrValidationError` with Prowlarr's messages on failure.
+        """
+        result = await self.request(
+            "POST",
+            "/indexer",
+            json=indexer,
+            request_timeout=120,
+            accept_statuses=(HTTPStatus.BAD_REQUEST,),
+        )
+        if isinstance(result, list):
+            messages = [
+                str(item.get("errorMessage"))
+                for item in result
+                if isinstance(item, dict) and item.get("errorMessage")
+            ]
+            raise ArrValidationError("; ".join(messages) or "Prowlarr refused it")
+        result = _as_dict(result)
+        if "id" not in result:
+            raise ArrValidationError(
+                str(result.get("message") or "Prowlarr refused it")
+            )
+        return result
 
     async def async_sync_applications(self) -> dict[str, Any]:
         """Push the indexers to the synchronised applications."""

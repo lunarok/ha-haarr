@@ -20,7 +20,8 @@ HAarr n'est ni affiliée aux projets Servarr, ni approuvée par eux.
 - Boutons : relire, tester tous les indexeurs, synchroniser les applications.
 - Les applications synchronisées, et les statistiques de requêtes, récupérations et
   échecs (désactivées par défaut).
-- Actions `haarr.get_unadded_indexers` (filtres à chaque appel) et `haarr.test_indexers`.
+- Actions `haarr.get_unadded_indexers` (filtres à chaque appel), `haarr.test_indexers`
+  et `haarr.add_indexer` (ajout d'un indexeur public, aussi depuis la carte).
 
 **Sonarr**
 

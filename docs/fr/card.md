@@ -48,6 +48,8 @@ est à la fin de l'adresse (`…#config_entry=<id>`).
 - `indexers` : indexeurs actifs, en échec et santé en pastilles (un appui ouvre leur
   historique), puis les indexeurs en échec et jusqu'à quand ils sont désactivés.
 - `unadded` : indexeurs publics non ajoutés, avec langue, protocole et lien du site.
+  Les administrateurs ont aussi un bouton **Ajouter** sur chaque ligne : il demande
+  une confirmation, appelle `haarr.add_indexer` et affiche si Prowlarr l'a accepté.
 - Boutons : **Tester tous**, **Relire**.
 
 **Sonarr**

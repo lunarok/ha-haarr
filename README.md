@@ -20,7 +20,8 @@ HAarr is not affiliated with, nor endorsed by, the Servarr projects.
 - Buttons: refresh, test all indexers, sync the applications.
 - Synchronised applications, and query, grab and failure statistics (disabled by
   default).
-- Actions `haarr.get_unadded_indexers` (filters per call) and `haarr.test_indexers`.
+- Actions `haarr.get_unadded_indexers` (filters per call), `haarr.test_indexers` and
+  `haarr.add_indexer` (add a public indexer, also from the card).
 
 **Sonarr**
 

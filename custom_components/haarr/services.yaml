@@ -70,3 +70,15 @@ test_indexers:
       selector:
         config_entry:
           integration: haarr
+add_indexer:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: haarr
+    name:
+      required: true
+      example: zetapublic
+      selector:
+        text:

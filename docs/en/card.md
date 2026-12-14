@@ -46,6 +46,8 @@ address (`…#config_entry=<id>`).
 - `indexers`: active indexers, failing indexers and health as pills (tap one for its
   history), then the failing indexers and until when they are disabled.
 - `unadded`: public indexers not added yet, with language, protocol and site link.
+  Administrators also get an **Add** button on each row: it asks for confirmation,
+  then calls `haarr.add_indexer` and shows whether Prowlarr accepted it.
 - Buttons: **Test all**, **Refresh**.
 
 **Sonarr**

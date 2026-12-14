@@ -147,6 +147,47 @@ describe("haarr-card", () => {
     });
   });
 
+  it("adds an unadded indexer after confirmation, for admins only", async () => {
+    const guest = await render({ entry: "p1", sections: ["unadded"] });
+    expect(guest.shadowRoot?.querySelector("td.add")).toBeNull();
+
+    const hass = { ...makeHass(), user: { is_admin: true } };
+    const card = await render({ entry: "p1", sections: ["unadded"] }, hass);
+    const add = card.shadowRoot?.querySelector<HTMLButtonElement>("td.add button");
+    expect(add?.textContent).toContain("Add");
+    add?.click();
+    await card.updateComplete;
+    // Nothing is sent before the confirmation.
+    expect(hass.callService).not.toHaveBeenCalled();
+    expect(text(card)).toContain("Add Public 01 to Prowlarr?");
+    const yes = card.shadowRoot?.querySelector<HTMLButtonElement>("td.add.confirm button");
+    yes?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await card.updateComplete;
+    expect(hass.callService).toHaveBeenCalledWith("haarr", "add_indexer", {
+      config_entry_id: "p1",
+      name: "public1",
+    });
+    expect(text(card)).toContain("Public 01 added to Prowlarr.");
+  });
+
+  it("shows why an indexer was not added", async () => {
+    const hass = { ...makeHass(), user: { is_admin: true } };
+    hass.callService.mockRejectedValueOnce({ message: "site down" });
+    const card = await render({ entry: "p1", sections: ["unadded"] }, hass);
+    card.shadowRoot?.querySelector<HTMLButtonElement>("td.add button")?.click();
+    await card.updateComplete;
+    card.shadowRoot?.querySelectorAll<HTMLButtonElement>("td.add.confirm button")[1]?.click();
+    await card.updateComplete;
+    expect(text(card)).not.toContain("to Prowlarr?");
+    card.shadowRoot?.querySelector<HTMLButtonElement>("td.add button")?.click();
+    await card.updateComplete;
+    card.shadowRoot?.querySelector<HTMLButtonElement>("td.add.confirm button")?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await card.updateComplete;
+    expect(text(card)).toContain("Public 01 was not added: site down");
+  });
+
   it("reads the data again when an entity changes", async () => {
     const hass = makeHass();
     const card = await render({ entry: "s1" }, hass);
