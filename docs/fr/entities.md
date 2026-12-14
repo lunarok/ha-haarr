@@ -12,7 +12,7 @@ utilisent les identifiants français.
 
 | Entité | Type | État et attributs |
 |---|---|---|
-| Santé | `binary_sensor` (problème) | Actif quand l'application signale un avertissement ou une erreur. Attribut `messages` : `source`, `type`, `message`, `wiki_url`. Une réparation est créée par avertissement ou erreur, avec son lien d'aide, et supprimée une fois le problème résolu. |
+| Santé | `binary_sensor` (problème) | Actif quand l'application signale un avertissement ou une erreur, sauf les [contrôles ignorés et les échecs d'indexeur récents](configuration.md#toutes-les-applications). Attribut `messages` : `source`, `type`, `message`, `wiki_url`. Une réparation est créée par avertissement ou erreur, avec son lien d'aide, et supprimée une fois le problème résolu. |
 | Version | `sensor` (diagnostic) | Version de l'application. |
 | Relire | `button` | Relit tout tout de suite. |
 

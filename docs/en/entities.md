@@ -11,7 +11,7 @@ examples below use the English ids.
 
 | Entity | Type | State and attributes |
 |---|---|---|
-| Health | `binary_sensor` (problem) | On when the application reports a warning or an error. Attribute `messages`: `source`, `type`, `message`, `wiki_url`. One repair is raised per warning or error, with its help link, and deleted once solved. |
+| Health | `binary_sensor` (problem) | On when the application reports a warning or an error, except the [ignored checks and recent indexer failures](configuration.md#every-application). Attribute `messages`: `source`, `type`, `message`, `wiki_url`. One repair is raised per warning or error, with its help link, and deleted once solved. |
 | Version | `sensor` (diagnostic) | Version of the application. |
 | Refresh | `button` | Reads everything now. |
 

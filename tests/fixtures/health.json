@@ -6,6 +6,18 @@
     "wikiUrl": "https://wiki.servarr.com/prowlarr/system#indexers-are-unavailable-due-to-failures"
   },
   {
+    "source": "IndexerNoDefinitionCheck",
+    "type": "error",
+    "message": "Indexers have no definition and will not work: Old Indexer",
+    "wikiUrl": "https://wiki.servarr.com/prowlarr/system#indexers-have-no-definition"
+  },
+  {
+    "source": "AllowedHostsCheck",
+    "type": "warning",
+    "message": "Allowed Hosts is not configured",
+    "wikiUrl": ""
+  },
+  {
     "source": "UpdateCheck",
     "type": "notice",
     "message": "A new version is available",
