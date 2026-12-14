@@ -1,3 +1,112 @@
 {
-  "title": "HAarr"
+  "title": "HAarr",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter une application *arr",
+        "description": "Choisissez l'application, puis saisissez son adresse et sa clé d'API (Settings → General → API Key dans l'application).",
+        "data": {
+          "app_type": "Application",
+          "url": "URL",
+          "api_key": "Clé d'API",
+          "verify_ssl": "Vérifier le certificat SSL"
+        },
+        "data_description": {
+          "app_type": "L'application *arr à ajouter.",
+          "url": "Adresse de l'application, avec son port et sa base d'URL éventuelle, par exemple http://192.0.2.10:8989.",
+          "api_key": "Dans l'application, sous Settings → General → Security.",
+          "verify_ssl": "À désactiver seulement pour un certificat auto-signé."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nouvelle clé d'API",
+        "description": "{name} a refusé la clé d'API. Saisissez la clé actuelle.",
+        "data": {
+          "api_key": "Clé d'API"
+        },
+        "data_description": {
+          "api_key": "Dans l'application, sous Settings → General → Security."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurer {name}",
+        "description": "Modifiez l'adresse ou la clé d'API de l'application.",
+        "data": {
+          "url": "URL",
+          "api_key": "Clé d'API",
+          "verify_ssl": "Vérifier le certificat SSL"
+        },
+        "data_description": {
+          "url": "Adresse de l'application, avec son port et sa base d'URL éventuelle.",
+          "api_key": "Laisser vide pour garder la clé actuelle.",
+          "verify_ssl": "À désactiver seulement pour un certificat auto-signé."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre l'application. Vérifiez l'adresse et le port.",
+      "invalid_auth": "La clé d'API a été refusée.",
+      "invalid_url": "Cette URL n'est pas valide.",
+      "wrong_app": "L'adresse ne répond pas comme l'application choisie. Vérifiez le type d'application, le port et la base d'URL.",
+      "unsupported_version": "Cette version de l'application est trop ancienne (minimum : Prowlarr 1.0, Sonarr 4.0).",
+      "unknown": "Erreur inattendue, voir le journal."
+    },
+    "abort": {
+      "already_configured": "Cette application est déjà configurée.",
+      "reauth_successful": "La clé d'API a été mise à jour.",
+      "reconfigure_successful": "L'application a été reconfigurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "status_interval": "Rafraîchissement de l'état et de la santé"
+        },
+        "data_description": {
+          "status_interval": "Minutes entre deux lectures de la version et des contrôles de santé."
+        }
+      }
+    }
+  },
+  "selector": {
+    "app_type": {
+      "options": {
+        "prowlarr": "Prowlarr",
+        "sonarr": "Sonarr"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "health": {
+        "name": "Santé",
+        "state_attributes": {
+          "messages": {
+            "name": "Messages"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "version": {
+        "name": "Version"
+      }
+    }
+  },
+  "issues": {
+    "health": {
+      "title": "{name} : contrôle de santé",
+      "description": "{name} signale : {message}\n\nCorrigez-le dans l'application ; cette réparation disparaît au contrôle suivant."
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "{name} a refusé la clé d'API."
+    },
+    "update_failed": {
+      "message": "Impossible de lire {name} : {error}"
+    }
+  }
 }

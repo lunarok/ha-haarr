@@ -1,0 +1,12 @@
+{
+  "appName": "Prowlarr",
+  "instanceName": "Prowlarr",
+  "version": "2.3.0.5236",
+  "buildTime": "2026-11-01T00:00:00Z",
+  "isDocker": true,
+  "startupPath": "/app/prowlarr/bin",
+  "appData": "/config",
+  "osName": "alpine",
+  "urlBase": "",
+  "branch": "master"
+}

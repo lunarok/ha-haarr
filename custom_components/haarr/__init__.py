@@ -2,15 +2,84 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+from datetime import timedelta
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_API_KEY, CONF_URL, CONF_VERIFY_SSL, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN
+from .api import CLIENTS, ArrClient
+from .const import (
+    CONF_APP_TYPE,
+    CONF_STATUS_INTERVAL,
+    DEFAULT_STATUS_INTERVAL,
+    DOMAIN,
+    AppType,
+)
+from .coordinator import HaarrCoordinator, StatusCoordinator
+from .issues import async_delete_health_issues
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+
+
+@dataclass(slots=True)
+class HaarrData:
+    """Objects kept for the lifetime of a config entry."""
+
+    app_type: AppType
+    client: ArrClient
+    status: StatusCoordinator
+    coordinators: dict[str, HaarrCoordinator] = field(default_factory=dict)
+
+
+type HaarrConfigEntry = ConfigEntry[HaarrData]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the HAarr integration."""
     return True
+
+
+def create_client(hass: HomeAssistant, data: dict) -> ArrClient:
+    """Create the API client of an entry from its data."""
+    app_type = AppType(data[CONF_APP_TYPE])
+    return CLIENTS[app_type](
+        async_get_clientsession(hass, verify_ssl=data.get(CONF_VERIFY_SSL, True)),
+        data[CONF_URL],
+        data[CONF_API_KEY],
+    )
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: HaarrConfigEntry) -> bool:
+    """Set up one *arr application from a config entry."""
+    app_type = AppType(entry.data[CONF_APP_TYPE])
+    client = create_client(hass, dict(entry.data))
+    status = StatusCoordinator(
+        hass,
+        entry,
+        client,
+        "status",
+        timedelta(
+            minutes=entry.options.get(CONF_STATUS_INTERVAL, DEFAULT_STATUS_INTERVAL)
+        ),
+    )
+    await status.async_config_entry_first_refresh()
+    entry.runtime_data = HaarrData(app_type=app_type, client=client, status=status)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: HaarrConfigEntry) -> bool:
+    """Unload a config entry."""
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: HaarrConfigEntry) -> None:
+    """Clean up the repairs of a removed entry."""
+    async_delete_health_issues(hass, entry)

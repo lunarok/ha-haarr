@@ -1,8 +1,74 @@
 """Common fixtures for the HAarr tests."""
 
+from __future__ import annotations
+
+from collections.abc import Callable
+import json
+from pathlib import Path
+from typing import Any
+
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+)
+
+from custom_components.haarr.const import CONF_APP_TYPE, DOMAIN
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+PROWLARR_URL = "http://192.0.2.10:9696"
+SONARR_URL = "http://192.0.2.10:8989"
+API_KEY = "0123456789abcdef0123456789abcdef"
+URLS = {"prowlarr": f"{PROWLARR_URL}/api/v1", "sonarr": f"{SONARR_URL}/api/v3"}
+
+
+def load_fixture(name: str) -> Any:
+    """Load a JSON fixture."""
+    return json.loads((FIXTURES / name).read_text("utf-8"))
 
 
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Enable loading the custom integration in every test."""
+
+
+def entry_data(app: str) -> dict[str, Any]:
+    """Return the data of a config entry for one application."""
+    return {
+        CONF_APP_TYPE: app,
+        "url": PROWLARR_URL if app == "prowlarr" else SONARR_URL,
+        "api_key": API_KEY,
+        "verify_ssl": True,
+    }
+
+
+@pytest.fixture
+def make_entry() -> Callable[..., MockConfigEntry]:
+    """Return a factory of config entries."""
+
+    def _make(app: str = "prowlarr", **kwargs: Any) -> MockConfigEntry:
+        data = entry_data(app)
+        return MockConfigEntry(
+            domain=DOMAIN,
+            title=app.capitalize(),
+            unique_id=f"{app}_{data['url']}",
+            data=data,
+            **kwargs,
+        )
+
+    return _make
+
+
+def mock_status(
+    aioclient_mock: AiohttpClientMocker,
+    app: str,
+    *,
+    health: list[dict[str, Any]] | None = None,
+) -> None:
+    """Mock /system/status and /health of an application."""
+    base = URLS[app]
+    aioclient_mock.get(f"{base}/system/status", json=load_fixture(f"{app}_status.json"))
+    aioclient_mock.get(
+        f"{base}/health", json=load_fixture("health.json") if health is None else health
+    )
