@@ -15,6 +15,17 @@ CONF_APP_TYPE: Final = "app_type"
 CONF_STATUS_INTERVAL: Final = "status_interval"
 DEFAULT_STATUS_INTERVAL: Final = 15  # minutes
 
+# Prowlarr options.
+CONF_UNADDED_INTERVAL: Final = "unadded_interval"
+DEFAULT_UNADDED_INTERVAL: Final = 24  # hours
+CONF_LANGUAGES: Final = "languages"
+DEFAULT_LANGUAGES: Final = ["fr", "en"]
+CONF_EXCLUDE_ADULT: Final = "exclude_adult"
+CONF_INCLUDE_SEMI_PRIVATE: Final = "include_semi_private"
+
+# Most items kept in a list attribute (state attributes must stay small).
+MAX_ATTRIBUTE_ITEMS: Final = 100
+
 
 class AppType(StrEnum):
     """Supported *arr applications."""

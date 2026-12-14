@@ -1,0 +1,21 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "health": { "default": "mdi:heart-pulse" }
+    },
+    "button": {
+      "refresh": { "default": "mdi:refresh" },
+      "test_all_indexers": { "default": "mdi:test-tube" },
+      "sync_applications": { "default": "mdi:sync" }
+    },
+    "sensor": {
+      "version": { "default": "mdi:information-outline" },
+      "unadded_indexers": { "default": "mdi:magnify-plus-outline" },
+      "active_indexers": { "default": "mdi:database-search" },
+      "failing_indexers": { "default": "mdi:database-alert" }
+    }
+  },
+  "services": {
+    "get_unadded_indexers": { "service": "mdi:magnify-plus-outline" }
+  }
+}

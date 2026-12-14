@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "name": "Already Added",
+    "definitionName": "alreadyadded",
+    "enable": true,
+    "privacy": "public",
+    "fields": [
+      {
+        "name": "apiKey",
+        "value": "secret-indexer-key"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "My custom name",
+    "definitionName": "renameddef",
+    "enable": true,
+    "privacy": "public",
+    "fields": []
+  },
+  {
+    "id": 3,
+    "name": "Disabled Indexer",
+    "definitionName": "disabledindexer",
+    "enable": false,
+    "privacy": "private",
+    "fields": []
+  }
+]

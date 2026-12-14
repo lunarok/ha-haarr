@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 from datetime import timedelta
 
@@ -16,16 +17,20 @@ from .api import CLIENTS, ArrClient
 from .const import (
     CONF_APP_TYPE,
     CONF_STATUS_INTERVAL,
+    CONF_UNADDED_INTERVAL,
     DEFAULT_STATUS_INTERVAL,
+    DEFAULT_UNADDED_INTERVAL,
     DOMAIN,
     AppType,
 )
 from .coordinator import HaarrCoordinator, StatusCoordinator
 from .issues import async_delete_health_issues
+from .prowlarr import IndexersCoordinator, UnaddedIndexersCoordinator
+from .services import async_setup_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
 
 @dataclass(slots=True)
@@ -42,7 +47,8 @@ type HaarrConfigEntry = ConfigEntry[HaarrData]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the HAarr integration."""
+    """Set up the HAarr integration: register its actions."""
+    async_setup_services(hass)
     return True
 
 
@@ -60,17 +66,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaarrConfigEntry) -> boo
     """Set up one *arr application from a config entry."""
     app_type = AppType(entry.data[CONF_APP_TYPE])
     client = create_client(hass, dict(entry.data))
-    status = StatusCoordinator(
-        hass,
-        entry,
-        client,
-        "status",
-        timedelta(
-            minutes=entry.options.get(CONF_STATUS_INTERVAL, DEFAULT_STATUS_INTERVAL)
-        ),
+    status_interval = timedelta(
+        minutes=entry.options.get(CONF_STATUS_INTERVAL, DEFAULT_STATUS_INTERVAL)
     )
+    status = StatusCoordinator(hass, entry, client, "status", status_interval)
     await status.async_config_entry_first_refresh()
-    entry.runtime_data = HaarrData(app_type=app_type, client=client, status=status)
+
+    coordinators: dict[str, HaarrCoordinator] = {}
+    if app_type is AppType.PROWLARR:
+        coordinators["unadded"] = UnaddedIndexersCoordinator(
+            hass,
+            entry,
+            client,
+            "unadded indexers",
+            timedelta(
+                hours=entry.options.get(CONF_UNADDED_INTERVAL, DEFAULT_UNADDED_INTERVAL)
+            ),
+        )
+        coordinators["indexers"] = IndexersCoordinator(
+            hass, entry, client, "indexers", status_interval
+        )
+    await asyncio.gather(
+        *(c.async_config_entry_first_refresh() for c in coordinators.values())
+    )
+    entry.runtime_data = HaarrData(
+        app_type=app_type, client=client, status=status, coordinators=coordinators
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
