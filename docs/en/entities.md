@@ -23,6 +23,9 @@ examples below use the English ids.
 | Active indexers | `sensor` | Number of enabled indexers. |
 | Failing indexers | `sensor` | Indexers disabled after failures. Attribute `indexers`: `name`, `disabled_till`, `most_recent_failure`, `initial_failure`. |
 | Test all indexers | `button` | Runs Prowlarr's test of every indexer, then refreshes. |
+| Synchronised applications | `sensor` | Applications Prowlarr keeps in sync. Attribute `applications`: `name`, `implementation`, `sync_level` (`disabled`, `addOnly`, `fullSync`). |
+| Queries, Grabs, Failed queries, Failed grabs | `sensor`, disabled by default | Totals of every indexer, from Prowlarr's statistics. Attribute `indexers` (on Queries): the same counts and the `average_response_time` of each indexer. |
+| Average response time | `sensor` (duration, ms), disabled by default | Average of the indexers, weighted by their queries. |
 | Sync applications | `button` | Pushes the indexers to the synchronised applications. |
 
 A definition counts as "not added" when it is public (or semi-private if asked), its
@@ -41,5 +44,7 @@ matches, it has a site address and, unless disabled, it has no adult category.
 | Episodes | `calendar` | One event per monitored episode, "Series S02E03 - Title", lasting the runtime of the series. |
 | Search missing episodes | `button` | Starts Sonarr's search of every missing episode. |
 | RSS sync | `button` | Reads the RSS feeds of the indexers now. |
+| Free space *folder*, Free space *folder* (%) | `sensor`, disabled by default | One pair per root folder: free space (in GB) and free percentage of the disk that holds it. Created for the folders known when the entry loads. |
 
-List attributes are not stored in the recorder history.
+List attributes are not stored in the recorder history. See also the
+[events](events.md) fired by HAarr.

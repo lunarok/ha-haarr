@@ -111,6 +111,18 @@
         "ja": "Japanese",
         "zh": "Chinese"
       }
+    },
+    "command": {
+      "options": {
+        "application_indexer_sync": "Sync the indexers to the applications (Prowlarr)",
+        "backup": "Back up the application",
+        "check_health": "Check the health",
+        "missing_episode_search": "Search the missing episodes (Sonarr)",
+        "refresh_series": "Refresh the series (Sonarr)",
+        "rescan_series": "Rescan the series folders (Sonarr)",
+        "rss_sync": "RSS sync (Sonarr)",
+        "series_search": "Search one series (Sonarr, series id required)"
+      }
     }
   },
   "entity": {
@@ -206,6 +218,45 @@
       "series": {
         "name": "Series",
         "unit_of_measurement": "series"
+      },
+      "applications": {
+        "name": "Synchronised applications",
+        "unit_of_measurement": "applications",
+        "state_attributes": {
+          "applications": {
+            "name": "Applications"
+          }
+        }
+      },
+      "queries": {
+        "name": "Queries",
+        "unit_of_measurement": "queries",
+        "state_attributes": {
+          "indexers": {
+            "name": "Indexers"
+          }
+        }
+      },
+      "grabs": {
+        "name": "Grabs",
+        "unit_of_measurement": "grabs"
+      },
+      "failed_queries": {
+        "name": "Failed queries",
+        "unit_of_measurement": "queries"
+      },
+      "failed_grabs": {
+        "name": "Failed grabs",
+        "unit_of_measurement": "grabs"
+      },
+      "average_response_time": {
+        "name": "Average response time"
+      },
+      "free_space": {
+        "name": "Free space {path}"
+      },
+      "free_space_percent": {
+        "name": "Free space {path} (%)"
       }
     }
   },
@@ -251,6 +302,34 @@
           "description": "Days ahead to read (default: the horizon of the options)."
         }
       }
+    },
+    "run_command": {
+      "name": "Run a command",
+      "description": "Starts a task in the application, from a list of allowed commands.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Application",
+          "description": "The HAarr application that runs the command."
+        },
+        "command": {
+          "name": "Command",
+          "description": "The task to start. Each application accepts only its own commands."
+        },
+        "series_id": {
+          "name": "Series id",
+          "description": "Sonarr series id, for the commands on one series (required by Search one series)."
+        }
+      }
+    },
+    "test_indexers": {
+      "name": "Test the indexers",
+      "description": "Tests every Prowlarr indexer and returns the ones that failed.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Prowlarr",
+          "description": "The Prowlarr application to test."
+        }
+      }
     }
   },
   "exceptions": {
@@ -271,6 +350,15 @@
     },
     "update_failed": {
       "message": "Cannot read {name}: {error}"
+    },
+    "command_not_allowed": {
+      "message": "{name} does not accept the command {command}. Allowed: {allowed}."
+    },
+    "series_id_not_used": {
+      "message": "The command {command} does not take a series id."
+    },
+    "series_id_required": {
+      "message": "The command {command} needs a series id."
     }
   }
 }

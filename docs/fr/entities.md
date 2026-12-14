@@ -24,6 +24,9 @@ utilisent les identifiants français.
 | Indexeurs actifs | `sensor` | Nombre d'indexeurs activés. |
 | Indexeurs en échec | `sensor` | Indexeurs désactivés après des échecs. Attribut `indexers` : `name`, `disabled_till`, `most_recent_failure`, `initial_failure`. |
 | Tester tous les indexeurs | `button` | Lance le test de tous les indexeurs de Prowlarr, puis relit. |
+| Applications synchronisées | `sensor` | Applications que Prowlarr tient à jour. Attribut `applications` : `name`, `implementation`, `sync_level` (`disabled`, `addOnly`, `fullSync`). |
+| Requêtes, Récupérations, Requêtes en échec, Récupérations en échec | `sensor`, désactivés par défaut | Totaux de tous les indexeurs, d'après les statistiques de Prowlarr. Attribut `indexers` (sur Requêtes) : les mêmes nombres et le `average_response_time` de chaque indexeur. |
+| Temps de réponse moyen | `sensor` (durée, ms), désactivé par défaut | Moyenne des indexeurs, pondérée par leurs requêtes. |
 | Synchroniser les applications | `button` | Envoie les indexeurs aux applications synchronisées. |
 
 Une définition compte comme « non ajoutée » quand elle est publique (ou semi-privée si
@@ -43,5 +46,8 @@ qu'elle n'a aucune catégorie adulte.
 | Épisodes | `calendar` | Un événement par épisode surveillé, « Série S02E03 - Titre », de la durée d'un épisode de la série. |
 | Rechercher les manquants | `button` | Lance la recherche Sonarr de tous les épisodes manquants. |
 | Synchro RSS | `button` | Lit tout de suite les flux RSS des indexeurs. |
+| Espace libre *dossier*, Espace libre *dossier* (%) | `sensor`, désactivés par défaut | Une paire par dossier racine : espace libre (en Go) et pourcentage libre du disque qui le contient. Créés pour les dossiers connus au chargement de l'entrée. |
 
 Les attributs de liste ne sont pas enregistrés dans l'historique.
+
+Voir aussi les [événements](events.md) déclenchés par HAarr.

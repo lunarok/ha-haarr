@@ -60,3 +60,39 @@ response_variable: upcoming
 # upcoming: {count, series: [{series, next_episode, title, date, episodes}],
 #            episodes: [{series, episode, title, air_date, has_file}]}
 ```
+
+## `haarr.run_command`
+
+Starts a task in the application. Only the commands of this list are accepted; any
+other is refused.
+
+| Application | Commands |
+|---|---|
+| Prowlarr | `application_indexer_sync`, `backup`, `check_health` |
+| Sonarr | `backup`, `check_health`, `missing_episode_search`, `refresh_series`, `rescan_series`, `rss_sync`, `series_search` |
+
+| Field | Description |
+|---|---|
+| `config_entry_id` | The HAarr entry. |
+| `command` | The command. |
+| `series_id` | Sonarr series id, for `refresh_series`, `rescan_series` (all series when left out) and `series_search` (required). |
+
+```yaml
+action: haarr.run_command
+data:
+  config_entry_id: 0123456789abcdef0123456789abcdef
+  command: series_search
+  series_id: 12
+response_variable: command   # optional: {id, name, status}
+```
+
+## `haarr.test_indexers` (Prowlarr)
+
+Tests every indexer, refreshes the failing indexers and returns the result.
+
+```yaml
+action: haarr.test_indexers
+data:
+  config_entry_id: 0123456789abcdef0123456789abcdef
+response_variable: test   # optional: {tested, failed: [{name, errors}]}
+```

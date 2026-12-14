@@ -1,0 +1,4 @@
+[
+  {"id": 1, "name": "Sonarr", "implementationName": "Sonarr", "implementation": "Sonarr", "syncLevel": "fullSync", "fields": [{"name": "apiKey", "value": "secret"}]},
+  {"id": 2, "name": "Radarr", "implementationName": "Radarr", "implementation": "Radarr", "syncLevel": "addOnly"}
+]

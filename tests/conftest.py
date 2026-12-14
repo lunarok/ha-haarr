@@ -75,6 +75,12 @@ def mock_status(
     aioclient_mock.get(
         f"{base}/indexerstatus", json=load_fixture("prowlarr_indexerstatus.json")
     )
+    aioclient_mock.get(
+        f"{base}/indexerstats", json=load_fixture("prowlarr_indexerstats.json")
+    )
+    aioclient_mock.get(
+        f"{base}/applications", json=load_fixture("prowlarr_applications.json")
+    )
 
 
 def mock_prowlarr(aioclient_mock: AiohttpClientMocker, **kwargs: Any) -> None:

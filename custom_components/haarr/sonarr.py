@@ -21,6 +21,7 @@ from .const import (
     LOGGER,
 )
 from .coordinator import HaarrCoordinator
+from .events import EVENT_DOWNLOAD_COMPLETED, async_fire
 
 # Missing episodes read to group them by series.
 WANTED_PAGE_SIZE = 250
@@ -218,6 +219,16 @@ async def _optional(name: str, coro: Awaitable[list[dict[str, Any]]]) -> list:
         return []
 
 
+async def _optional_dict(coro: Awaitable[dict[str, Any]]) -> dict[str, Any]:
+    try:
+        return await coro
+    except ArrAuthError:
+        raise
+    except ArrError as err:
+        LOGGER.debug("Sonarr episode not available: %s", err)
+        return {}
+
+
 @dataclass(slots=True)
 class LibraryData:
     """Wanted episodes, queue, series count and free space."""
@@ -228,6 +239,23 @@ class LibraryData:
     queue: list[dict[str, Any]] = field(default_factory=list)
     series_count: int = 0
     disk_space: list[dict[str, Any]] = field(default_factory=list)
+    # Queue record id -> the download, to notice the ones that completed.
+    downloads: dict[int, dict[str, Any]] = field(default_factory=dict)
+
+    @property
+    def queue_complete(self) -> bool:
+        """Return True when every queue record was read (none beyond the page)."""
+        return len(self.downloads) >= self.queue_total
+
+
+def _download(record: dict[str, Any]) -> dict[str, Any]:
+    item = _queue_item(record)
+    return {
+        "series": item["series"],
+        "episode": item["episode"],
+        "release": item["title"],
+        "episode_id": record.get("episodeId"),
+    }
 
 
 class LibraryCoordinator(HaarrCoordinator[LibraryData]):
@@ -247,7 +275,7 @@ class LibraryCoordinator(HaarrCoordinator[LibraryData]):
             _optional("disk space", self.client.async_get_disk_space()),
         )
         records = [r for r in queue.get("records") or [] if isinstance(r, dict)]
-        return LibraryData(
+        data = LibraryData(
             wanted_total=int(wanted.get("totalRecords") or 0),
             wanted=wanted_by_series(
                 [r for r in wanted.get("records") or [] if isinstance(r, dict)]
@@ -256,7 +284,38 @@ class LibraryCoordinator(HaarrCoordinator[LibraryData]):
             queue=[_queue_item(record) for record in records],
             series_count=len(series),
             disk_space=root_folder_space(folders, disks),
+            downloads={
+                record["id"]: _download(record)
+                for record in records
+                if isinstance(record.get("id"), int)
+            },
         )
+        await self._async_fire_completed(data)
+        return data
+
+    async def _async_fire_completed(self, data: LibraryData) -> None:
+        """Fire an event for each download that left the queue and was imported."""
+        previous = self.data
+        if previous is None or not previous.queue_complete or not data.queue_complete:
+            return
+        for record_id, download in previous.downloads.items():
+            if record_id in data.downloads or download.get("episode_id") is None:
+                continue
+            episode = await _optional_dict(
+                self.client.async_get_episode(download["episode_id"])
+            )
+            if episode.get("hasFile"):
+                async_fire(
+                    self.hass,
+                    self.config_entry,
+                    EVENT_DOWNLOAD_COMPLETED,
+                    {
+                        "series": download["series"],
+                        "episode": download["episode"],
+                        "title": episode.get("title"),
+                        "release": download["release"],
+                    },
+                )
 
 
 @dataclass(slots=True)

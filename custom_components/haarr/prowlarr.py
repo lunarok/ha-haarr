@@ -3,20 +3,27 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterable, Mapping
+from collections.abc import Awaitable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from .api import ProwlarrClient
+from .api import ArrAuthError, ArrError, ProwlarrClient
 from .const import (
     CONF_EXCLUDE_ADULT,
     CONF_INCLUDE_SEMI_PRIVATE,
     CONF_LANGUAGES,
     DEFAULT_LANGUAGES,
+    LOGGER,
 )
 from .coordinator import HaarrCoordinator
+from .events import (
+    EVENT_INDEXER_FAILED,
+    EVENT_NEW_PUBLIC_INDEXER,
+    added_items,
+    async_fire,
+)
 
 ADULT_CATEGORIES = range(6000, 7000)
 
@@ -112,17 +119,82 @@ class UnaddedIndexersCoordinator(HaarrCoordinator[list[dict[str, str]]]):
     client: ProwlarrClient
 
     async def _async_fetch(self) -> list[dict[str, str]]:
-        return await async_fetch_unadded(
+        indexers = await async_fetch_unadded(
             self.client, UnaddedFilter.from_options(self.config_entry.options)
         )
+        for item in added_items(self.data, indexers, lambda i: i["name"]):
+            async_fire(self.hass, self.config_entry, EVENT_NEW_PUBLIC_INDEXER, item)
+        return indexers
+
+
+def indexer_stats(stats: dict[str, Any]) -> dict[str, Any]:
+    """Sum the statistics of every indexer (``/indexerstats``).
+
+    The average response time is weighted by the number of queries.
+    """
+    per_indexer = [
+        {
+            "name": item.get("indexerName") or f"#{item.get('indexerId')}",
+            "queries": int(item.get("numberOfQueries") or 0),
+            "grabs": int(item.get("numberOfGrabs") or 0),
+            "failed_queries": int(item.get("numberOfFailedQueries") or 0),
+            "failed_grabs": int(item.get("numberOfFailedGrabs") or 0),
+            "average_response_time": int(item.get("averageResponseTime") or 0),
+        }
+        for item in stats.get("indexers") or []
+        if isinstance(item, dict)
+    ]
+    per_indexer.sort(key=lambda item: str(item["name"]).lower())
+    queries = sum(item["queries"] for item in per_indexer)
+    return {
+        "queries": queries,
+        "grabs": sum(item["grabs"] for item in per_indexer),
+        "failed_queries": sum(item["failed_queries"] for item in per_indexer),
+        "failed_grabs": sum(item["failed_grabs"] for item in per_indexer),
+        "average_response_time": round(
+            sum(i["average_response_time"] * i["queries"] for i in per_indexer)
+            / queries
+        )
+        if queries
+        else None,
+        "indexers": per_indexer,
+    }
+
+
+def applications(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the synchronised applications: name, type and sync level."""
+    result = [
+        {
+            "name": item.get("name"),
+            "implementation": item.get("implementationName")
+            or item.get("implementation"),
+            "sync_level": item.get("syncLevel"),
+        }
+        for item in items
+    ]
+    result.sort(key=lambda item: str(item["name"]).lower())
+    return result
+
+
+async def _optional[T](coro: Awaitable[T], default: T) -> T:
+    """Return an optional answer, or ``default`` if the application refuses it."""
+    try:
+        return await coro
+    except ArrAuthError:
+        raise
+    except ArrError as err:
+        LOGGER.debug("Optional Prowlarr data not available: %s", err)
+        return default
 
 
 @dataclass(slots=True)
 class IndexersData:
-    """Added indexers and the ones disabled after failures."""
+    """Added indexers, failing ones, statistics and synchronised applications."""
 
     indexers: list[dict[str, Any]] = field(default_factory=list)
     failing: list[dict[str, Any]] = field(default_factory=list)
+    stats: dict[str, Any] | None = None
+    applications: list[dict[str, Any]] | None = None
 
     def as_diagnostics(self) -> dict[str, Any]:
         """Return a summary without the indexer settings (they hold secrets)."""
@@ -135,6 +207,8 @@ class IndexersData:
                 for indexer in self.indexers
             ],
             "failing": self.failing,
+            "stats": self.stats,
+            "applications": self.applications,
         }
 
     @property
@@ -154,8 +228,11 @@ class IndexersCoordinator(HaarrCoordinator[IndexersData]):
     client: ProwlarrClient
 
     async def _async_fetch(self) -> IndexersData:
-        indexers, statuses = await asyncio.gather(
-            self.client.async_get_indexers(), self.client.async_get_indexer_status()
+        indexers, statuses, stats, apps = await asyncio.gather(
+            self.client.async_get_indexers(),
+            self.client.async_get_indexer_status(),
+            _optional(self.client.async_get_indexer_stats(), None),
+            _optional(self.client.async_get_applications(), None),
         )
         names = {indexer.get("id"): indexer.get("name") for indexer in indexers}
         now = dt_util.utcnow()
@@ -171,4 +248,13 @@ class IndexersCoordinator(HaarrCoordinator[IndexersData]):
             if _is_future(status.get("disabledTill"), now)
         ]
         failing.sort(key=lambda item: str(item["name"]).lower())
-        return IndexersData(indexers=indexers, failing=failing)
+        for item in added_items(
+            self.data.failing if self.data else None, failing, lambda i: i["name"]
+        ):
+            async_fire(self.hass, self.config_entry, EVENT_INDEXER_FAILED, item)
+        return IndexersData(
+            indexers=indexers,
+            failing=failing,
+            stats=indexer_stats(stats) if stats is not None else None,
+            applications=applications(apps) if apps is not None else None,
+        )

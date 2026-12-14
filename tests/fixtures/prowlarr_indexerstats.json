@@ -1,0 +1,28 @@
+{
+  "indexers": [
+    {
+      "indexerId": 1,
+      "indexerName": "Zeta Tracker",
+      "averageResponseTime": 400,
+      "numberOfQueries": 30,
+      "numberOfGrabs": 3,
+      "numberOfRssQueries": 0,
+      "numberOfAuthQueries": 0,
+      "numberOfFailedQueries": 2,
+      "numberOfFailedGrabs": 0,
+      "numberOfFailedRssQueries": 0,
+      "numberOfFailedAuthQueries": 0
+    },
+    {
+      "indexerId": 2,
+      "indexerName": "alpha tracker",
+      "averageResponseTime": 200,
+      "numberOfQueries": 10,
+      "numberOfGrabs": 1,
+      "numberOfFailedQueries": 0,
+      "numberOfFailedGrabs": 1
+    }
+  ],
+  "userAgents": [],
+  "hosts": []
+}
