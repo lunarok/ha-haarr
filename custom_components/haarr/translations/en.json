@@ -1,3 +1,112 @@
 {
-  "title": "HAarr"
+  "title": "HAarr",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an *arr application",
+        "description": "Choose the application, then enter its address and its API key (Settings → General → API Key in the application).",
+        "data": {
+          "app_type": "Application",
+          "url": "URL",
+          "api_key": "API key",
+          "verify_ssl": "Verify the SSL certificate"
+        },
+        "data_description": {
+          "app_type": "The *arr application to add.",
+          "url": "Address of the application, with its port and URL base if any, for example http://192.0.2.10:8989.",
+          "api_key": "Found in the application under Settings → General → Security.",
+          "verify_ssl": "Turn off only for a self-signed certificate."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New API key",
+        "description": "{name} refused the API key. Enter the current one.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "Found in the application under Settings → General → Security."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure {name}",
+        "description": "Change the address or the API key of the application.",
+        "data": {
+          "url": "URL",
+          "api_key": "API key",
+          "verify_ssl": "Verify the SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of the application, with its port and URL base if any.",
+          "api_key": "Leave empty to keep the current key.",
+          "verify_ssl": "Turn off only for a self-signed certificate."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the application. Check the address and the port.",
+      "invalid_auth": "The API key was refused.",
+      "invalid_url": "This is not a valid URL.",
+      "wrong_app": "The address does not answer as the chosen application. Check the application type, the port and the URL base.",
+      "unsupported_version": "This version of the application is too old (minimum: Prowlarr 1.0, Sonarr 4.0).",
+      "unknown": "Unexpected error, see the logs."
+    },
+    "abort": {
+      "already_configured": "This application is already configured.",
+      "reauth_successful": "The API key was updated.",
+      "reconfigure_successful": "The application was reconfigured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "status_interval": "Status and health refresh"
+        },
+        "data_description": {
+          "status_interval": "Minutes between two reads of the version and the health checks."
+        }
+      }
+    }
+  },
+  "selector": {
+    "app_type": {
+      "options": {
+        "prowlarr": "Prowlarr",
+        "sonarr": "Sonarr"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "health": {
+        "name": "Health",
+        "state_attributes": {
+          "messages": {
+            "name": "Messages"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "version": {
+        "name": "Version"
+      }
+    }
+  },
+  "issues": {
+    "health": {
+      "title": "{name}: health check",
+      "description": "{name} reports: {message}\n\nFix it in the application; this repair disappears at the next check."
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "{name} refused the API key."
+    },
+    "update_failed": {
+      "message": "Cannot read {name}: {error}"
+    }
+  }
 }

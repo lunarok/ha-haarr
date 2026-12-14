@@ -1,0 +1,12 @@
+{
+  "appName": "Sonarr",
+  "instanceName": "Sonarr",
+  "version": "4.0.20.3014",
+  "buildTime": "2026-11-01T00:00:00Z",
+  "isDocker": true,
+  "startupPath": "/app/sonarr/bin",
+  "appData": "/config",
+  "osName": "alpine",
+  "urlBase": "",
+  "branch": "main"
+}
