@@ -6,6 +6,38 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.0.3] - 2026-12-14
+
+### English
+
+#### New features
+- Prowlarr sensor **Public indexers not added**: the indexer definitions that are public, not added yet (compared on definition and name), in the chosen languages (French and English by default), with a site address and without adult category. Attribute `indexers`: `name`, `url`, `language`, `protocol`, `privacy`, sorted by name.
+- Prowlarr sensors **Active indexers** and **Failing indexers** (attribute `indexers`: name, disabled until, most recent and first failure).
+- Buttons **Refresh**, **Test all indexers** and **Sync applications**.
+- Action `haarr.get_unadded_indexers`: reads Prowlarr now and returns the list, with filters (languages, adult, semi-private) that can be changed per call.
+- Prowlarr options: refresh of the unadded indexers (24 h by default), languages, exclude adult indexers, include semi-private indexers.
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+- Capteur Prowlarr **Indexeurs publics non ajoutés** : les définitions d'indexeurs publiques, pas encore ajoutées (comparaison sur la définition et le nom), dans les langues choisies (français et anglais par défaut), avec une adresse de site et sans catégorie adulte. Attribut `indexers` : `name`, `url`, `language`, `protocol`, `privacy`, trié par nom.
+- Capteurs Prowlarr **Indexeurs actifs** et **Indexeurs en échec** (attribut `indexers` : nom, désactivé jusqu'à, premier et dernier échec).
+- Boutons **Relire**, **Tester tous les indexeurs** et **Synchroniser les applications**.
+- Action `haarr.get_unadded_indexers` : lit Prowlarr tout de suite et renvoie la liste, avec des filtres (langues, adulte, semi-privés) modifiables à chaque appel.
+- Options Prowlarr : fréquence des indexeurs non ajoutés (24 h par défaut), langues, exclure les indexeurs adultes, inclure les semi-privés.
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+Aucun.
+
 ## [0.0.2] - 2026-12-14
 
 ### English
