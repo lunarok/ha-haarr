@@ -6,6 +6,30 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.2.1] - 2026-12-14
+
+### English
+
+#### New features
+None.
+
+#### Bug fixes
+- Sonarr no longer stays in "setup retry" after updating to 0.2.0 when Sonarr refuses one of the optional endpoints: free space (`/rootfolder`, `/diskspace`) or indexer status (`/indexerstatus`, read when Sonarr reports failing indexers). The card then simply shows no free space, and indexer failure alerts behave as when the dates are unknown. A refused API key still asks for a new one.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+Aucune.
+
+#### Corrections
+- Sonarr ne reste plus en « nouvelle tentative de configuration » après la mise à jour en 0.2.0 quand Sonarr refuse un des appels facultatifs : espace libre (`/rootfolder`, `/diskspace`) ou état des indexeurs (`/indexerstatus`, lu quand Sonarr signale des indexeurs en échec). La carte n'affiche alors simplement pas l'espace libre, et les alertes d'indexeurs en échec se comportent comme lorsque les dates sont inconnues. Une clé d'API refusée demande toujours une nouvelle clé.
+
+#### Changements cassants
+Aucun.
+
 ## [0.2.0] - 2026-12-14
 
 ### English
