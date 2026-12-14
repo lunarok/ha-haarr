@@ -48,7 +48,7 @@
       "invalid_auth": "The API key was refused.",
       "invalid_url": "This is not a valid URL.",
       "wrong_app": "The address does not answer as the chosen application. Check the application type, the port and the URL base.",
-      "unsupported_version": "This version of the application is too old (minimum: Prowlarr 1.0, Sonarr 4.0).",
+      "unsupported_version": "This version of the application is too old (minimum: Prowlarr 1.0, Sonarr 4.0, Radarr 5.0).",
       "unknown": "Unexpected error, see the logs."
     },
     "abort": {
@@ -70,8 +70,8 @@
           "exclude_adult": "Exclude adult indexers",
           "include_semi_private": "Include semi-private indexers",
           "calendar_interval": "Calendar refresh",
-          "horizon_days": "Upcoming series horizon",
-          "upcoming_days": "Upcoming episodes period",
+          "horizon_days": "Upcoming horizon",
+          "upcoming_days": "Upcoming episodes or releases period",
           "max_items": "Items kept in the lists"
         },
         "data_description": {
@@ -82,9 +82,9 @@
           "languages": "Keep the indexers whose language starts with one of these codes. Leave empty to keep every language.",
           "exclude_adult": "Leave out the indexers that have an adult category (6000-6999).",
           "include_semi_private": "Also list the semi-private indexers, not only the public ones.",
-          "calendar_interval": "Minutes between two reads of the calendar (upcoming series and episodes).",
-          "horizon_days": "Days ahead for the upcoming series (183 = about 6 months).",
-          "upcoming_days": "Days, from today, counted by the upcoming episodes sensor.",
+          "calendar_interval": "Minutes between two reads of the calendar (upcoming series, episodes or movies).",
+          "horizon_days": "Days ahead for the upcoming series or movies (183 = about 6 months).",
+          "upcoming_days": "Days, from today, counted by the upcoming episodes or releases sensor.",
           "max_items": "Most items in each list attribute (upcoming series, wanted, queue...)."
         }
       }
@@ -94,7 +94,8 @@
     "app_type": {
       "options": {
         "prowlarr": "Prowlarr",
-        "sonarr": "Sonarr"
+        "sonarr": "Sonarr",
+        "radarr": "Radarr"
       }
     },
     "languages": {
@@ -120,8 +121,12 @@
         "missing_episode_search": "Search the missing episodes (Sonarr)",
         "refresh_series": "Refresh the series (Sonarr)",
         "rescan_series": "Rescan the series folders (Sonarr)",
-        "rss_sync": "RSS sync (Sonarr)",
-        "series_search": "Search one series (Sonarr, series id required)"
+        "rss_sync": "RSS sync (Sonarr, Radarr)",
+        "series_search": "Search one series (Sonarr, series id required)",
+        "missing_movies_search": "Search the missing movies (Radarr)",
+        "movies_search": "Search one movie (Radarr, movie id required)",
+        "refresh_movie": "Refresh the movies (Radarr)",
+        "rescan_movie": "Rescan the movie folders (Radarr)"
       }
     }
   },
@@ -151,11 +156,17 @@
       },
       "rss_sync": {
         "name": "RSS sync"
+      },
+      "search_missing_movies": {
+        "name": "Search missing movies"
       }
     },
     "calendar": {
       "calendar": {
         "name": "Episodes"
+      },
+      "releases": {
+        "name": "Releases"
       }
     },
     "sensor": {
@@ -257,6 +268,32 @@
       },
       "free_space_percent": {
         "name": "Free space {path} (%)"
+      },
+      "upcoming_movies": {
+        "name": "Upcoming movies",
+        "unit_of_measurement": "movies",
+        "state_attributes": {
+          "movies": {
+            "name": "Movies"
+          }
+        }
+      },
+      "upcoming_releases": {
+        "name": "Upcoming releases",
+        "unit_of_measurement": "releases"
+      },
+      "wanted_movies": {
+        "name": "Missing movies",
+        "unit_of_measurement": "movies",
+        "state_attributes": {
+          "movies": {
+            "name": "Movies"
+          }
+        }
+      },
+      "movies": {
+        "name": "Movies",
+        "unit_of_measurement": "movies"
       }
     }
   },
@@ -290,12 +327,12 @@
       }
     },
     "get_upcoming": {
-      "name": "Get upcoming episodes",
-      "description": "Reads the Sonarr calendar now and returns the upcoming series and episodes.",
+      "name": "Read the upcoming episodes or movies",
+      "description": "Reads the Sonarr or Radarr calendar now and returns the upcoming series and episodes, or movies and releases.",
       "fields": {
         "config_entry_id": {
-          "name": "Sonarr",
-          "description": "The Sonarr application to read."
+          "name": "Application",
+          "description": "The Sonarr or Radarr application to read."
         },
         "days": {
           "name": "Days",
@@ -318,6 +355,10 @@
         "series_id": {
           "name": "Series id",
           "description": "Sonarr series id, for the commands on one series (required by Search one series)."
+        },
+        "movie_id": {
+          "name": "Movie id",
+          "description": "Radarr id of the movie, for the commands on movies (required to search one movie)."
         }
       }
     },
@@ -388,6 +429,12 @@
     },
     "indexer_refused": {
       "message": "Prowlarr did not add {indexer}: {error}"
+    },
+    "movie_id_not_used": {
+      "message": "The command {command} takes no movie id."
+    },
+    "movie_id_required": {
+      "message": "The command {command} needs a movie id."
     }
   }
 }

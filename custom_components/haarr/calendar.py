@@ -1,4 +1,4 @@
-"""Calendar of the HAarr integration: upcoming Sonarr episodes."""
+"""Calendars of the HAarr integration: Sonarr episodes and Radarr releases."""
 
 from __future__ import annotations
 
@@ -14,14 +14,16 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import HaarrConfigEntry
-from .api import ArrError, SonarrClient
-from .const import DOMAIN, AppType
+from .api import ArrError, RadarrClient, SonarrClient
+from .const import DOMAIN
 from .entity import HaarrEntity
+from .radarr import Release, ReleaseCalendarCoordinator, async_fetch_releases
 from .sonarr import CalendarCoordinator, Episode, async_fetch_episodes
 
 PARALLEL_UPDATES = 0
 
 CALENDAR = CalendarEntityDescription(key="calendar", translation_key="calendar")
+RELEASES = CalendarEntityDescription(key="calendar", translation_key="releases")
 
 
 async def async_setup_entry(
@@ -29,11 +31,20 @@ async def async_setup_entry(
     entry: HaarrConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the calendar of a Sonarr application."""
-    if entry.runtime_data.app_type is AppType.SONARR:
-        coordinator = entry.runtime_data.coordinators["calendar"]
-        assert isinstance(coordinator, CalendarCoordinator)
+    """Set up the calendar of a Sonarr or Radarr application."""
+    coordinator = entry.runtime_data.coordinators.get("calendar")
+    if isinstance(coordinator, CalendarCoordinator):
         async_add_entities([SonarrCalendar(coordinator, CALENDAR)])
+    elif isinstance(coordinator, ReleaseCalendarCoordinator):
+        async_add_entities([RadarrCalendar(coordinator, RELEASES)])
+
+
+def _failed(entry: HaarrConfigEntry, err: ArrError) -> HomeAssistantError:
+    return HomeAssistantError(
+        translation_domain=DOMAIN,
+        translation_key="action_failed",
+        translation_placeholders={"name": entry.title, "error": str(err)},
+    )
 
 
 def to_event(episode: Episode) -> CalendarEvent:
@@ -71,18 +82,63 @@ class SonarrCalendar(HaarrEntity[CalendarCoordinator], CalendarEntity):
                 client, start_date - timedelta(hours=4), end_date
             )
         except ArrError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="action_failed",
-                translation_placeholders={
-                    "name": self.coordinator.config_entry.title,
-                    "error": str(err),
-                },
-            ) from err
+            raise _failed(self.coordinator.config_entry, err) from err
         events = [to_event(episode) for episode in episodes if episode.air_date]
         return [
             event
             for event in events
+            if event.end_datetime_local > start_date
+            and event.start_datetime_local < end_date
+        ]
+
+
+# Release types in event titles, in the language of Home Assistant.
+RELEASE_LABELS: dict[str, dict[str, str]] = {
+    "en": {"cinema": "in cinemas", "digital": "digital", "physical": "physical"},
+    "fr": {"cinema": "au cinéma", "digital": "numérique", "physical": "physique"},
+}
+
+
+def release_event(release: Release, language: str = "en") -> CalendarEvent:
+    """Return the all-day event of a movie release."""
+    labels = RELEASE_LABELS.get(
+        language.split("-", maxsplit=1)[0].lower(), RELEASE_LABELS["en"]
+    )
+    kind = labels.get(release.release_type, release.release_type)
+    return CalendarEvent(
+        start=release.day,
+        end=release.day + timedelta(days=1),
+        summary=f"{release.label} - {kind}",
+        description=release.overview or None,
+    )
+
+
+class RadarrCalendar(HaarrEntity[ReleaseCalendarCoordinator], CalendarEntity):
+    """Movie releases: one all-day event per release (cinema, digital, physical)."""
+
+    @property
+    def event(self) -> CalendarEvent | None:
+        """Return the release of today or the next one."""
+        future = self.coordinator.data.future_releases
+        return release_event(future[0], self.hass.config.language) if future else None
+
+    async def async_get_events(
+        self, hass: HomeAssistant, start_date: datetime, end_date: datetime
+    ) -> list[CalendarEvent]:
+        """Read the releases of a period from Radarr."""
+        client = self.coordinator.client
+        assert isinstance(client, RadarrClient)
+        try:
+            releases = await async_fetch_releases(
+                client, start_date - timedelta(days=1), end_date
+            )
+        except ArrError as err:
+            raise _failed(self.coordinator.config_entry, err) from err
+        return [
+            event
+            for event in (
+                release_event(release, hass.config.language) for release in releases
+            )
             if event.end_datetime_local > start_date
             and event.start_datetime_local < end_date
         ]

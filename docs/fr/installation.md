@@ -6,7 +6,8 @@
 
 - Home Assistant 2026.10 ou plus récent.
 - [HACS](https://hacs.xyz/).
-- Prowlarr 1.0 ou plus récent et/ou Sonarr 4.0 ou plus récent, joignables depuis Home Assistant.
+- Prowlarr 1.0 ou plus récent, Sonarr 4.0 ou plus récent et/ou Radarr 5.0 ou plus
+  récent, joignables depuis Home Assistant.
 
 ## Avec HACS
 

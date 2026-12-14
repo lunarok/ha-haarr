@@ -37,7 +37,7 @@ sont pas inclus. Joignez le fichier à un [ticket](https://github.com/lunarok/ha
 capteurs à venir, recherchés, file d'attente et séries, ainsi que le calendrier. Les
 deux peuvent tourner ensemble le temps de comparer.
 
-**Radarr, Lidarr, Readarr ?** Prévus après Prowlarr et Sonarr ; le code est prévu pour
-les ajouter.
+**Lidarr, Readarr ?** Prévus après Prowlarr, Sonarr et Radarr ; le code est prévu
+pour les ajouter.
 
 **HAarr est-il un projet Servarr officiel ?** Non, il n'est pas affilié aux projets Servarr.

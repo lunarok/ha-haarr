@@ -19,7 +19,13 @@ from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from .api import ArrError, ArrValidationError, ProwlarrClient, SonarrClient
+from .api import (
+    ArrError,
+    ArrValidationError,
+    ProwlarrClient,
+    RadarrClient,
+    SonarrClient,
+)
 from .const import (
     CONF_EXCLUDE_ADULT,
     CONF_HORIZON_DAYS,
@@ -35,6 +41,7 @@ from .prowlarr import (
     async_add_public_indexer,
     async_fetch_unadded,
 )
+from .radarr import async_fetch_releases, upcoming_movies
 from .sonarr import async_fetch_episodes, upcoming_series
 
 if TYPE_CHECKING:
@@ -58,6 +65,7 @@ SERVICE_RUN_COMMAND = "run_command"
 SERVICE_TEST_INDEXERS = "test_indexers"
 ATTR_COMMAND = "command"
 ATTR_SERIES_ID = "series_id"
+ATTR_MOVIE_ID = "movie_id"
 
 # Commands that run_command may start, per application. No free command.
 # Option value (snake case, translated in the UI) -> command name of the API.
@@ -66,7 +74,11 @@ COMMANDS: dict[str, str] = {
     "backup": "Backup",
     "check_health": "CheckHealth",
     "missing_episode_search": "MissingEpisodeSearch",
+    "missing_movies_search": "MissingMoviesSearch",
+    "movies_search": "MoviesSearch",
+    "refresh_movie": "RefreshMovie",
     "refresh_series": "RefreshSeries",
+    "rescan_movie": "RescanMovie",
     "rescan_series": "RescanSeries",
     "rss_sync": "RssSync",
     "series_search": "SeriesSearch",
@@ -84,15 +96,30 @@ ALLOWED_COMMANDS: dict[AppType, frozenset[str]] = {
             "series_search",
         }
     ),
+    AppType.RADARR: frozenset(
+        {
+            "backup",
+            "check_health",
+            "missing_movies_search",
+            "movies_search",
+            "refresh_movie",
+            "rescan_movie",
+            "rss_sync",
+        }
+    ),
 }
 # Commands that act on one series (``seriesId``); required for series_search.
 SERIES_COMMANDS = frozenset({"refresh_series", "rescan_series", "series_search"})
+# Commands that act on one movie; required for movies_search. Radarr reads a
+# list of ids, except to rescan.
+MOVIE_COMMANDS = frozenset({"movies_search", "refresh_movie", "rescan_movie"})
 
 RUN_COMMAND_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
         vol.Required(ATTR_COMMAND): cv.string,
         vol.Optional(ATTR_SERIES_ID): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional(ATTR_MOVIE_ID): vol.All(vol.Coerce(int), vol.Range(min=1)),
     }
 )
 
@@ -166,6 +193,9 @@ async def _get_unadded_indexers(call: ServiceCall) -> ServiceResponse:
 
 
 async def _get_upcoming(call: ServiceCall) -> ServiceResponse:
+    entry = get_entry(call.hass, call)
+    if entry.runtime_data.app_type is AppType.RADARR:
+        return await _get_upcoming_movies(call, entry)
     entry = get_entry(call.hass, call, AppType.SONARR)
     days = call.data.get(
         ATTR_DAYS, entry.options.get(CONF_HORIZON_DAYS, DEFAULT_HORIZON_DAYS)
@@ -187,6 +217,70 @@ async def _get_upcoming(call: ServiceCall) -> ServiceResponse:
     }
 
 
+def _target_id(
+    command: str,
+    data: dict[str, Any],
+    attr: str,
+    commands: frozenset[str],
+    required_by: str,
+) -> int | None:
+    """Return the series or movie id of a command, checking it is used."""
+    value = data.get(attr)
+    if value is not None and command not in commands:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key=f"{attr}_not_used",
+            translation_placeholders={"command": command},
+        )
+    if value is None and command == required_by:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key=f"{attr}_required",
+            translation_placeholders={"command": command},
+        )
+    return value
+
+
+def _command_body(command: str, data: dict[str, Any]) -> dict[str, Any]:
+    """Return the body of a command: the series or movie it acts on, if any."""
+    body: dict[str, Any] = {}
+    series_id = _target_id(
+        command, data, ATTR_SERIES_ID, SERIES_COMMANDS, "series_search"
+    )
+    if series_id is not None:
+        body["seriesId"] = series_id
+    movie_id = _target_id(command, data, ATTR_MOVIE_ID, MOVIE_COMMANDS, "movies_search")
+    if movie_id is not None:
+        if command == "rescan_movie":
+            body["movieId"] = movie_id
+        else:
+            body["movieIds"] = [movie_id]
+    return body
+
+
+async def _get_upcoming_movies(
+    call: ServiceCall, entry: HaarrConfigEntry
+) -> ServiceResponse:
+    days = call.data.get(
+        ATTR_DAYS, entry.options.get(CONF_HORIZON_DAYS, DEFAULT_HORIZON_DAYS)
+    )
+    client = entry.runtime_data.client
+    assert isinstance(client, RadarrClient)
+    start = dt_util.start_of_local_day()
+    try:
+        releases = await async_fetch_releases(
+            client, start, start + timedelta(days=int(days))
+        )
+    except ArrError as err:
+        raise action_failed(entry, err) from err
+    movies = upcoming_movies(releases)
+    return {
+        "count": len(movies),
+        "movies": movies,
+        "releases": [release.as_dict() for release in releases],
+    }
+
+
 async def _run_command(call: ServiceCall) -> ServiceResponse:
     entry = get_entry(call.hass, call)
     app = entry.runtime_data.app_type
@@ -202,22 +296,7 @@ async def _run_command(call: ServiceCall) -> ServiceResponse:
                 "allowed": ", ".join(sorted(allowed)),
             },
         )
-    body: dict[str, Any] = {}
-    series_id = call.data.get(ATTR_SERIES_ID)
-    if series_id is not None:
-        if command not in SERIES_COMMANDS:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="series_id_not_used",
-                translation_placeholders={"command": command},
-            )
-        body["seriesId"] = series_id
-    elif command == "series_search":
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="series_id_required",
-            translation_placeholders={"command": command},
-        )
+    body = _command_body(command, call.data)
     try:
         result = await entry.runtime_data.client.async_command(
             COMMANDS[command], **body

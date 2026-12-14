@@ -48,6 +48,22 @@ qu'elle n'a aucune catégorie adulte.
 | Synchro RSS | `button` | Lit tout de suite les flux RSS des indexeurs. |
 | Espace libre *dossier*, Espace libre *dossier* (%) | `sensor`, désactivés par défaut | Une paire par dossier racine : espace libre (en Go) et pourcentage libre du disque qui le contient. Créés pour les dossiers connus au chargement de l'entrée. |
 
+## Radarr
+
+| Entité | Type | État et attributs |
+|---|---|---|
+| Films à venir | `sensor` | Films ayant une sortie (cinéma, numérique ou physique) d'aujourd'hui à l'horizon. Attribut `movies` : `title`, `year`, `release_type` (`cinema`, `digital` ou `physical`), `date` (`AAAA-MM-JJ`) de la prochaine sortie, trié par date. |
+| Sorties à venir | `sensor` | Sorties d'aujourd'hui sur la période (1 jour par défaut). |
+| Films manquants | `sensor` | Films surveillés déjà sortis mais sans fichier. Attribut `movies` : `title`, `year`, trié par titre. |
+| File d'attente | `sensor` | Éléments de la file de téléchargement. Attribut `items` : `movie`, `year`, `title` (release), `progress` (%), `time_left`, `estimated_completion`, `status`. |
+| Films | `sensor` | Films de la bibliothèque. |
+| Sorties | `calendar` | Un événement sur la journée par sortie d'un film surveillé, « Film (2026) - numérique ». |
+| Rechercher les films manquants | `button` | Lance la recherche Radarr de tous les films manquants. |
+| Synchro RSS | `button` | Lit tout de suite les flux RSS des indexeurs. |
+| Espace libre *dossier*, Espace libre *dossier* (%) | `sensor`, désactivés par défaut | Comme pour Sonarr. |
+
+Radarr enregistre les jours de sortie sans heure : ils sont affichés sur la journée.
+
 Les attributs de liste ne sont pas enregistrés dans l'historique.
 
 Voir aussi les [événements](events.md) déclenchés par HAarr.

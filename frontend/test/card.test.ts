@@ -5,12 +5,12 @@ import { editorSchema } from "../src/editor";
 import { bytes, duration, relativeDay } from "../src/format";
 import { TRANSLATIONS, localize } from "../src/i18n";
 import type { HomeAssistant } from "../src/types";
-import { PROWLARR, SONARR } from "./fixtures";
+import { PROWLARR, RADARR, SONARR } from "./fixtures";
 
 function makeHass(language = "en"): HomeAssistant & {
   callService: ReturnType<typeof vi.fn>;
 } {
-  const data: Record<string, unknown> = { p1: PROWLARR, s1: SONARR };
+  const data: Record<string, unknown> = { p1: PROWLARR, s1: SONARR, r1: RADARR };
   return {
     states: {
       "sensor.sonarr_upcoming_series": {
@@ -121,6 +121,32 @@ describe("haarr-card", () => {
     expect(card.shadowRoot?.querySelectorAll("img.poster").length).toBe(1);
     // A problem is flagged on the tab.
     expect(tabs?.[1].querySelector(".dot")).not.toBeNull();
+  });
+
+  it("renders the Radarr tab in French", async () => {
+    const hass = makeHass("fr");
+    const card = await render({ entry: "r1" }, hass);
+    const content = text(card);
+    expect(content).toContain("Example Movie (2026)");
+    expect(content).toContain("Numérique");
+    expect(content).toContain("Another Film");
+    expect(content).toContain("Au cinéma");
+    expect(content).toContain("60 %");
+    expect(content).toContain("Zulu Classic (1990)");
+    expect(content).toContain("5 films");
+    expect(content).toContain("/movies");
+    expect(card.shadowRoot?.querySelectorAll("img.poster").length).toBe(1);
+    const buttons = [...(card.shadowRoot?.querySelectorAll<HTMLButtonElement>("button.action") ?? [])];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+      "Rechercher",
+      "Synchro RSS",
+      "Relire",
+    ]);
+    buttons[0].click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(hass.callService).toHaveBeenCalledWith("button", "press", {
+      entity_id: "button.radarr_search_missing",
+    });
   });
 
   it("follows the chosen sections and hides posters", async () => {

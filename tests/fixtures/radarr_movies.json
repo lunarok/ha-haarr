@@ -1,0 +1,7 @@
+[
+  {"id": 1, "title": "Example Movie", "year": 2026, "monitored": true, "isAvailable": true, "hasFile": false},
+  {"id": 2, "title": "another film", "year": 2027, "monitored": true, "isAvailable": false, "hasFile": false},
+  {"id": 4, "title": "Zulu Classic", "year": 1990, "monitored": true, "isAvailable": true, "hasFile": false},
+  {"id": 5, "title": "Owned Movie", "year": 2020, "monitored": true, "isAvailable": true, "hasFile": true},
+  {"id": 6, "title": "Ignored Movie", "year": 2021, "monitored": false, "isAvailable": true, "hasFile": false}
+]

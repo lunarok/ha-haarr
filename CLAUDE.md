@@ -5,7 +5,7 @@ Guidance for AI assistants (and humans) working on this repository.
 ## What this is
 
 HAarr is a Home Assistant custom integration (domain `haarr`, distributed through HACS)
-for the *arr applications: Prowlarr and Sonarr first, built so that Radarr, Lidarr and
+for the *arr applications: Prowlarr, Sonarr and Radarr, built so that Lidarr and
 Readarr can be added later. It is not affiliated with the Servarr projects.
 
 ## Hard rules

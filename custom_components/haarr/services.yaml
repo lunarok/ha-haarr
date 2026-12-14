@@ -52,13 +52,24 @@ run_command:
             - backup
             - check_health
             - missing_episode_search
+            - missing_movies_search
+            - movies_search
+            - refresh_movie
             - refresh_series
+            - rescan_movie
             - rescan_series
             - rss_sync
             - series_search
     series_id:
       required: false
       example: 12
+      selector:
+        number:
+          min: 1
+          mode: box
+    movie_id:
+      required: false
+      example: 7
       selector:
         number:
           min: 1

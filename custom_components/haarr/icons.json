@@ -20,6 +20,9 @@
       },
       "rss_sync": {
         "default": "mdi:rss"
+      },
+      "search_missing_movies": {
+        "default": "mdi:magnify"
       }
     },
     "sensor": {
@@ -73,11 +76,26 @@
       },
       "free_space_percent": {
         "default": "mdi:harddisk"
+      },
+      "upcoming_movies": {
+        "default": "mdi:movie-open-star"
+      },
+      "upcoming_releases": {
+        "default": "mdi:calendar-star"
+      },
+      "wanted_movies": {
+        "default": "mdi:movie-off"
+      },
+      "movies": {
+        "default": "mdi:movie-roll"
       }
     },
     "calendar": {
       "calendar": {
         "default": "mdi:calendar"
+      },
+      "releases": {
+        "default": "mdi:movie-open-star"
       }
     }
   },

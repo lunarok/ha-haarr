@@ -1,0 +1,9 @@
+{
+  "appName": "Radarr",
+  "instanceName": "Radarr",
+  "version": "5.28.0.10274",
+  "buildTime": "2026-11-01T00:00:00Z",
+  "isDocker": true,
+  "urlBase": "",
+  "branch": "master"
+}

@@ -297,7 +297,7 @@ def options_schema(app_type: AppType) -> vol.Schema:
             vol.Required(CONF_EXCLUDE_ADULT, default=True): bool,
             vol.Required(CONF_INCLUDE_SEMI_PRIVATE, default=False): bool,
         }
-    if app_type is AppType.SONARR:
+    if app_type in (AppType.SONARR, AppType.RADARR):
         fields |= {
             vol.Required(
                 CONF_CALENDAR_INTERVAL, default=DEFAULT_CALENDAR_INTERVAL

@@ -4,8 +4,8 @@
 
 <img src="docs/brand/icon.svg" alt="Icône HAarr" width="96" align="right">
 
-Intégration personnalisée Home Assistant pour les applications *arr : **Prowlarr** et
-**Sonarr** aujourd'hui, conçue pour accueillir ensuite Radarr, Lidarr et Readarr.
+Intégration personnalisée Home Assistant pour les applications *arr : **Prowlarr**,
+**Sonarr** et **Radarr** aujourd'hui, conçue pour accueillir ensuite Lidarr et Readarr.
 
 HAarr n'est ni affiliée aux projets Servarr, ni approuvée par eux.
 
@@ -33,15 +33,25 @@ HAarr n'est ni affiliée aux projets Servarr, ni approuvée par eux.
 - L'espace libre de chaque dossier racine (désactivé par défaut).
 - Action `haarr.get_upcoming`.
 
-**Les deux** : action `haarr.run_command` (commandes autorisées seulement) et
+**Radarr**
+
+- Les films à venir sur 6 mois avec leur prochaine sortie (cinéma, numérique ou
+  physique), sorties à venir, films manquants, file d'attente avec l'avancement,
+  nombre de films, calendrier des sorties.
+- Santé avec réparations, boutons pour rechercher les films manquants et lancer la
+  synchro RSS.
+- L'espace libre de chaque dossier racine (désactivé par défaut).
+- Action `haarr.get_upcoming`.
+
+**Toutes** : action `haarr.run_command` (commandes autorisées seulement) et
 événements pour les nouveaux indexeurs publics, les indexeurs en échec, les
 problèmes de santé et les téléchargements terminés.
 
 **Carte Lovelace**
 
 - Une carte intégrée avec un onglet par application : indexeurs, indexeurs publics
-  non ajoutés, séries à venir avec affiches, téléchargements, épisodes manquants,
-  santé et espace libre. Rien à installer : cherchez **HAarr** dans **Ajouter une
+  non ajoutés, séries et films à venir avec affiches, téléchargements, épisodes et
+  films manquants, santé et espace libre. Rien à installer : cherchez **HAarr** dans **Ajouter une
   carte**.
 
 Tout se configure depuis l'interface, et tous les textes existent en anglais et en
@@ -50,7 +60,8 @@ français.
 ## Prérequis
 
 - Home Assistant 2026.10 ou plus récent.
-- Prowlarr 1.0 ou plus récent, Sonarr 4.0 ou plus récent, et leur clé d'API.
+- Prowlarr 1.0 ou plus récent, Sonarr 4.0 ou plus récent, Radarr 5.0 ou plus récent,
+  et leur clé d'API.
 
 ## Installation (HACS)
 

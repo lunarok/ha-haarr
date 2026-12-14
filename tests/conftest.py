@@ -19,8 +19,14 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 PROWLARR_URL = "http://192.0.2.10:9696"
 SONARR_URL = "http://192.0.2.10:8989"
+RADARR_URL = "http://192.0.2.10:7878"
 API_KEY = "0123456789abcdef0123456789abcdef"
-URLS = {"prowlarr": f"{PROWLARR_URL}/api/v1", "sonarr": f"{SONARR_URL}/api/v3"}
+URLS = {
+    "prowlarr": f"{PROWLARR_URL}/api/v1",
+    "sonarr": f"{SONARR_URL}/api/v3",
+    "radarr": f"{RADARR_URL}/api/v3",
+}
+APP_URLS = {"prowlarr": PROWLARR_URL, "sonarr": SONARR_URL, "radarr": RADARR_URL}
 
 
 def load_fixture(name: str) -> Any:
@@ -37,7 +43,7 @@ def entry_data(app: str) -> dict[str, Any]:
     """Return the data of a config entry for one application."""
     return {
         CONF_APP_TYPE: app,
-        "url": PROWLARR_URL if app == "prowlarr" else SONARR_URL,
+        "url": APP_URLS[app],
         "api_key": API_KEY,
         "verify_ssl": True,
     }
@@ -105,6 +111,20 @@ def mock_sonarr(aioclient_mock: AiohttpClientMocker, **kwargs: Any) -> None:
         ("wanted/missing", "sonarr_wanted.json"),
         ("queue", "sonarr_queue.json"),
         ("series", "sonarr_series.json"),
+        ("rootfolder", "sonarr_rootfolder.json"),
+        ("diskspace", "sonarr_diskspace.json"),
+    ):
+        aioclient_mock.get(f"{base}/{path}", json=load_fixture(name))
+
+
+def mock_radarr(aioclient_mock: AiohttpClientMocker, **kwargs: Any) -> None:
+    """Mock every endpoint read by a Radarr entry."""
+    mock_status(aioclient_mock, "radarr", **kwargs)
+    base = URLS["radarr"]
+    for path, name in (
+        ("calendar", "radarr_calendar.json"),
+        ("movie", "radarr_movies.json"),
+        ("queue", "radarr_queue.json"),
         ("rootfolder", "sonarr_rootfolder.json"),
         ("diskspace", "sonarr_diskspace.json"),
     ):
