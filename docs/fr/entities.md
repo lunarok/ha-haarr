@@ -1,0 +1,47 @@
+# Entités
+
+🇬🇧 [English version](../en/entities.md)
+
+Chaque application est un appareil. Les identifiants d'entités suivent le nom de
+l'appareil et le nom de l'entité dans la langue de Home Assistant, par exemple
+`sensor.prowlarr_indexeurs_publics_non_ajoutes` en français ou
+`sensor.prowlarr_public_indexers_not_added` en anglais. Les exemples ci-dessous
+utilisent les identifiants français.
+
+## Toutes les applications
+
+| Entité | Type | État et attributs |
+|---|---|---|
+| Santé | `binary_sensor` (problème) | Actif quand l'application signale un avertissement ou une erreur. Attribut `messages` : `source`, `type`, `message`, `wiki_url`. Une réparation est créée par avertissement ou erreur, avec son lien d'aide, et supprimée une fois le problème résolu. |
+| Version | `sensor` (diagnostic) | Version de l'application. |
+| Relire | `button` | Relit tout tout de suite. |
+
+## Prowlarr
+
+| Entité | Type | État et attributs |
+|---|---|---|
+| Indexeurs publics non ajoutés | `sensor` | Nombre de définitions retenues par les [filtres](configuration.md#prowlarr). Attribut `indexers` : `name`, `url` (première adresse du site), `language`, `protocol` (`torrent` ou `usenet`), `privacy`, trié par nom. |
+| Indexeurs actifs | `sensor` | Nombre d'indexeurs activés. |
+| Indexeurs en échec | `sensor` | Indexeurs désactivés après des échecs. Attribut `indexers` : `name`, `disabled_till`, `most_recent_failure`, `initial_failure`. |
+| Tester tous les indexeurs | `button` | Lance le test de tous les indexeurs de Prowlarr, puis relit. |
+| Synchroniser les applications | `button` | Envoie les indexeurs aux applications synchronisées. |
+
+Une définition compte comme « non ajoutée » quand elle est publique (ou semi-privée si
+demandé), que son nom de définition et son nom diffèrent tous deux des indexeurs
+ajoutés, que sa langue correspond, qu'elle a une adresse de site et, sauf désactivation,
+qu'elle n'a aucune catégorie adulte.
+
+## Sonarr
+
+| Entité | Type | État et attributs |
+|---|---|---|
+| Séries à venir | `sensor` | Séries ayant au moins un épisode annoncé dans l'horizon. Attribut `series` : `series`, `next_episode` (`S02E03`), `title`, `date` (date locale, `AAAA-MM-JJ`), `episodes` (nombre annoncé), trié par date. |
+| Épisodes à venir | `sensor` | Épisodes diffusés depuis le début de la journée sur la période (1 jour par défaut). |
+| Épisodes recherchés | `sensor` | Épisodes surveillés manquants. Attribut `series` : `series`, `missing`, `episodes` (codes dans l'ordre de diffusion). |
+| File d'attente | `sensor` | Éléments de la file de téléchargement. Attribut `items` : `series`, `episode`, `title`, `progress` (%), `time_left`, `estimated_completion`, `status`. |
+| Séries | `sensor` | Séries de la bibliothèque. |
+| Épisodes | `calendar` | Un événement par épisode surveillé, « Série S02E03 - Titre », de la durée d'un épisode de la série. |
+| Rechercher les manquants | `button` | Lance la recherche Sonarr de tous les épisodes manquants. |
+| Synchro RSS | `button` | Lit tout de suite les flux RSS des indexeurs. |
+
+Les attributs de liste ne sont pas enregistrés dans l'historique.
