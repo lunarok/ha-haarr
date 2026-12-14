@@ -14,6 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import CLIENTS, ArrClient
+from .card import async_register_card
 from .const import (
     CONF_APP_TYPE,
     CONF_CALENDAR_INTERVAL,
@@ -30,6 +31,7 @@ from .issues import async_delete_health_issues
 from .prowlarr import IndexersCoordinator, UnaddedIndexersCoordinator
 from .services import async_setup_services
 from .sonarr import CalendarCoordinator, LibraryCoordinator
+from .websocket import async_setup_websocket
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -55,8 +57,10 @@ type HaarrConfigEntry = ConfigEntry[HaarrData]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the HAarr integration: register its actions."""
+    """Set up the HAarr integration: its actions, card and websocket commands."""
     async_setup_services(hass)
+    async_setup_websocket(hass)
+    await async_register_card(hass)
     return True
 
 

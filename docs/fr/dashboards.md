@@ -2,8 +2,9 @@
 
 🇬🇧 [English version](../en/dashboards.md)
 
-Une carte Lovelace dédiée est prévue pour la 0.2. En attendant, ces cartes Markdown
-affichent les listes. Remplacez les identifiants par les vôtres.
+Le plus simple est [la carte HAarr](card.md), qui affiche tout en onglets. Si vous
+préférez les cartes standard, ces cartes Markdown affichent les listes. Remplacez
+les identifiants par les vôtres.
 
 ## Prowlarr : indexeurs publics non ajoutés
 

@@ -29,6 +29,13 @@ HAarr n'est ni affiliée aux projets Servarr, ni approuvée par eux.
 - Santé avec réparations, boutons pour rechercher les manquants et lancer la synchro RSS.
 - Action `haarr.get_upcoming`.
 
+**Carte Lovelace**
+
+- Une carte intégrée avec un onglet par application : indexeurs, indexeurs publics
+  non ajoutés, séries à venir avec affiches, téléchargements, épisodes manquants,
+  santé et espace libre. Rien à installer : cherchez **HAarr** dans **Ajouter une
+  carte**.
+
 Tout se configure depuis l'interface, et tous les textes existent en anglais et en
 français.
 
@@ -51,6 +58,7 @@ français.
 - [Configuration et options](docs/fr/configuration.md)
 - [Entités](docs/fr/entities.md)
 - [Actions](docs/fr/actions.md)
+- [La carte HAarr](docs/fr/card.md)
 - [Exemples de tableaux de bord](docs/fr/dashboards.md)
 - [Dépannage et FAQ](docs/fr/troubleshooting.md)
 

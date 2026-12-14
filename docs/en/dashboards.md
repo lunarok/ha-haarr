@@ -2,8 +2,9 @@
 
 🇫🇷 [Version française](../fr/dashboards.md)
 
-A dedicated Lovelace card is planned for 0.2. Meanwhile, these Markdown cards show
-the lists. Replace the entity ids with yours.
+The simplest is [the HAarr card](card.md), which shows everything in tabs. If you
+prefer standard cards, these Markdown cards show the lists. Replace the entity ids
+with yours.
 
 ## Prowlarr: public indexers not added
 
