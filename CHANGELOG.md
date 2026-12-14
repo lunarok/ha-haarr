@@ -6,6 +6,42 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.0.4] - 2026-12-14
+
+### English
+
+#### New features
+- Sonarr sensor **Upcoming series**: number of series with episodes announced over the horizon (183 days by default). Attribute `series`: `series`, `next_episode` (SxxEyy), `title`, `date` (local date), `episodes` (announced count), sorted by date.
+- Sonarr sensors **Upcoming episodes** (today and the following days, 1 day by default), **Wanted episodes** (attribute `series`: `series`, `missing`, `episodes`), **Queue** (attribute `items`: `series`, `episode`, `title`, `progress` %, `time_left`, `estimated_completion`, `status`) and **Series**.
+- Calendar **Episodes**: one event per episode, titled "Series SxxEyy - Episode title".
+- Buttons **Search missing episodes** and **RSS sync**.
+- Action `haarr.get_upcoming`: reads the calendar now and returns the upcoming series and episodes over a chosen number of days.
+- Sonarr options: calendar refresh (1 h), upcoming series horizon, upcoming episodes period, items kept in the lists (100).
+- Count sensors have a translated unit (indexers, series, episodes, items).
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+- Capteur Sonarr **Séries à venir** : nombre de séries ayant des épisodes annoncés sur l'horizon (183 jours par défaut). Attribut `series` : `series`, `next_episode` (SxxEyy), `title`, `date` (date locale), `episodes` (nombre annoncé), trié par date.
+- Capteurs Sonarr **Épisodes à venir** (aujourd'hui et les jours suivants, 1 jour par défaut), **Épisodes recherchés** (attribut `series` : `series`, `missing`, `episodes`), **File d'attente** (attribut `items` : `series`, `episode`, `title`, `progress` en %, `time_left`, `estimated_completion`, `status`) et **Séries**.
+- Calendrier **Épisodes** : un événement par épisode, titré « Série SxxEyy - Titre de l'épisode ».
+- Boutons **Rechercher les manquants** et **Synchro RSS**.
+- Action `haarr.get_upcoming` : lit le calendrier tout de suite et renvoie les séries et épisodes à venir sur un nombre de jours choisi.
+- Options Sonarr : rafraîchissement du calendrier (1 h), horizon des séries à venir, période des épisodes à venir, éléments gardés dans les listes (100).
+- Les capteurs de comptage ont une unité traduite (indexeurs, séries, épisodes, éléments).
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+Aucun.
+
 ## [0.0.3] - 2026-12-14
 
 ### English
