@@ -6,6 +6,42 @@ Toutes les évolutions notables de HAarr, en anglais et en français. Chaque sec
 
 <!-- releases -->
 
+## [0.3.0] - 2026-12-14
+
+### English
+
+#### New features
+- Prowlarr: **Synchronised applications** sensor (attribute `applications`: name, type, sync level).
+- Prowlarr: **statistics** sensors, disabled by default: queries, grabs, failed queries, failed grabs and average response time (per-indexer details in the `indexers` attribute of Queries).
+- Sonarr: **free space** sensors per root folder, in GB and in %, disabled by default.
+- Action **`haarr.run_command`**: starts a task from a list of allowed commands per application (Sonarr series commands take a `series_id`). Optional response with the command id and status.
+- Action **`haarr.test_indexers`** (Prowlarr): tests every indexer and returns the ones that failed.
+- **Events**: `haarr_new_public_indexer`, `haarr_indexer_failed`, `haarr_health_issue` and `haarr_download_completed` (an item leaves the Sonarr queue and its episode is imported). Nothing is fired on the first refresh.
+- Documentation of the events, actions and new entities in English and French.
+
+#### Bug fixes
+None.
+
+#### Breaking changes
+None.
+
+### Français
+
+#### Nouveautés
+- Prowlarr : capteur **Applications synchronisées** (attribut `applications` : nom, type, niveau de synchronisation).
+- Prowlarr : capteurs de **statistiques**, désactivés par défaut : requêtes, récupérations, requêtes en échec, récupérations en échec et temps de réponse moyen (détail par indexeur dans l'attribut `indexers` de Requêtes).
+- Sonarr : capteurs d'**espace libre** par dossier racine, en Go et en %, désactivés par défaut.
+- Action **`haarr.run_command`** : lance une tâche parmi une liste de commandes autorisées par application (les commandes Sonarr sur une série prennent un `series_id`). Réponse facultative avec l'identifiant et l'état de la commande.
+- Action **`haarr.test_indexers`** (Prowlarr) : teste tous les indexeurs et renvoie ceux en échec.
+- **Événements** : `haarr_new_public_indexer`, `haarr_indexer_failed`, `haarr_health_issue` et `haarr_download_completed` (un élément quitte la file Sonarr et son épisode est importé). Rien n'est déclenché à la première lecture.
+- Documentation des événements, des actions et des nouvelles entités en anglais et en français.
+
+#### Corrections
+Aucune.
+
+#### Changements cassants
+Aucun.
+
 ## [0.2.1] - 2026-12-14
 
 ### English
