@@ -39,14 +39,22 @@ from .api import (
 from .const import (
     APP_NAMES,
     CONF_APP_TYPE,
+    CONF_CALENDAR_INTERVAL,
     CONF_EXCLUDE_ADULT,
+    CONF_HORIZON_DAYS,
     CONF_INCLUDE_SEMI_PRIVATE,
     CONF_LANGUAGES,
+    CONF_MAX_ITEMS,
     CONF_STATUS_INTERVAL,
     CONF_UNADDED_INTERVAL,
+    CONF_UPCOMING_DAYS,
+    DEFAULT_CALENDAR_INTERVAL,
+    DEFAULT_HORIZON_DAYS,
     DEFAULT_LANGUAGES,
+    DEFAULT_MAX_ITEMS,
     DEFAULT_STATUS_INTERVAL,
     DEFAULT_UNADDED_INTERVAL,
+    DEFAULT_UPCOMING_DAYS,
     DOMAIN,
     LOGGER,
     AppType,
@@ -231,6 +239,15 @@ def _hours(maximum: int) -> NumberSelector:
     )
 
 
+def _count(maximum: int, unit: str | None) -> NumberSelector:
+    config = NumberSelectorConfig(
+        min=1, max=maximum, step=1, mode=NumberSelectorMode.BOX
+    )
+    if unit:
+        config["unit_of_measurement"] = unit
+    return NumberSelector(config)
+
+
 def options_schema(app_type: AppType) -> vol.Schema:
     """Return the options of an application."""
     fields: dict[Any, Any] = {
@@ -253,6 +270,19 @@ def options_schema(app_type: AppType) -> vol.Schema:
             ),
             vol.Required(CONF_EXCLUDE_ADULT, default=True): bool,
             vol.Required(CONF_INCLUDE_SEMI_PRIVATE, default=False): bool,
+        }
+    if app_type is AppType.SONARR:
+        fields |= {
+            vol.Required(
+                CONF_CALENDAR_INTERVAL, default=DEFAULT_CALENDAR_INTERVAL
+            ): _minutes(1440),
+            vol.Required(CONF_HORIZON_DAYS, default=DEFAULT_HORIZON_DAYS): _count(
+                730, "d"
+            ),
+            vol.Required(CONF_UPCOMING_DAYS, default=DEFAULT_UPCOMING_DAYS): _count(
+                60, "d"
+            ),
+            vol.Required(CONF_MAX_ITEMS, default=DEFAULT_MAX_ITEMS): _count(500, None),
         }
     return vol.Schema(fields)
 

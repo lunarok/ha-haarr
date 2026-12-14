@@ -66,14 +66,22 @@
           "unadded_interval": "Unadded indexers refresh",
           "languages": "Languages",
           "exclude_adult": "Exclude adult indexers",
-          "include_semi_private": "Include semi-private indexers"
+          "include_semi_private": "Include semi-private indexers",
+          "calendar_interval": "Calendar refresh",
+          "horizon_days": "Upcoming series horizon",
+          "upcoming_days": "Upcoming episodes period",
+          "max_items": "Items kept in the lists"
         },
         "data_description": {
           "status_interval": "Minutes between two reads of the version, the health checks and the indexers.",
           "unadded_interval": "Hours between two reads of the public indexers not added yet (the full list of definitions is large).",
           "languages": "Keep the indexers whose language starts with one of these codes. Leave empty to keep every language.",
           "exclude_adult": "Leave out the indexers that have an adult category (6000-6999).",
-          "include_semi_private": "Also list the semi-private indexers, not only the public ones."
+          "include_semi_private": "Also list the semi-private indexers, not only the public ones.",
+          "calendar_interval": "Minutes between two reads of the calendar (upcoming series and episodes).",
+          "horizon_days": "Days ahead for the upcoming series (183 = about 6 months).",
+          "upcoming_days": "Days, from today, counted by the upcoming episodes sensor.",
+          "max_items": "Most items in each list attribute (upcoming series, wanted, queue...)."
         }
       }
     }
@@ -121,6 +129,17 @@
       },
       "sync_applications": {
         "name": "Sync applications"
+      },
+      "search_missing": {
+        "name": "Search missing episodes"
+      },
+      "rss_sync": {
+        "name": "RSS sync"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Episodes"
       }
     },
     "sensor": {
@@ -129,6 +148,7 @@
       },
       "unadded_indexers": {
         "name": "Public indexers not added",
+        "unit_of_measurement": "indexers",
         "state_attributes": {
           "indexers": {
             "name": "Indexers"
@@ -136,15 +156,52 @@
         }
       },
       "active_indexers": {
-        "name": "Active indexers"
+        "name": "Active indexers",
+        "unit_of_measurement": "indexers"
       },
       "failing_indexers": {
         "name": "Failing indexers",
+        "unit_of_measurement": "indexers",
         "state_attributes": {
           "indexers": {
             "name": "Indexers"
           }
         }
+      },
+      "upcoming_series": {
+        "name": "Upcoming series",
+        "unit_of_measurement": "series",
+        "state_attributes": {
+          "series": {
+            "name": "Series"
+          }
+        }
+      },
+      "upcoming_episodes": {
+        "name": "Upcoming episodes",
+        "unit_of_measurement": "episodes"
+      },
+      "wanted": {
+        "name": "Wanted episodes",
+        "unit_of_measurement": "episodes",
+        "state_attributes": {
+          "series": {
+            "name": "Series"
+          }
+        }
+      },
+      "queue": {
+        "name": "Queue",
+        "unit_of_measurement": "items",
+        "state_attributes": {
+          "items": {
+            "name": "Items"
+          }
+        }
+      },
+      "series": {
+        "name": "Series",
+        "unit_of_measurement": "series"
       }
     }
   },
@@ -174,6 +231,20 @@
         "include_semi_private": {
           "name": "Include semi-private indexers",
           "description": "Also list the semi-private indexers."
+        }
+      }
+    },
+    "get_upcoming": {
+      "name": "Get upcoming episodes",
+      "description": "Reads the Sonarr calendar now and returns the upcoming series and episodes.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Sonarr",
+          "description": "The Sonarr application to read."
+        },
+        "days": {
+          "name": "Days",
+          "description": "Days ahead to read (default: the horizon of the options)."
         }
       }
     }

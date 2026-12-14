@@ -17,7 +17,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
 from . import HaarrConfigEntry
-from .const import MAX_ATTRIBUTE_ITEMS, AppType
+from .const import CONF_MAX_ITEMS, DEFAULT_MAX_ITEMS, AppType
 from .coordinator import HaarrCoordinator
 from .entity import HaarrEntity
 
@@ -47,7 +47,7 @@ PROWLARR_SENSORS: tuple[HaarrSensorEntityDescription, ...] = (
         coordinator="unadded",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=len,
-        attributes_fn=lambda data: {"indexers": data[:MAX_ATTRIBUTE_ITEMS]},
+        attributes_fn=lambda data: {"indexers": data},
     ),
     HaarrSensorEntityDescription(
         key="active_indexers",
@@ -62,12 +62,54 @@ PROWLARR_SENSORS: tuple[HaarrSensorEntityDescription, ...] = (
         coordinator="indexers",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: len(data.failing),
-        attributes_fn=lambda data: {"indexers": data.failing[:MAX_ATTRIBUTE_ITEMS]},
+        attributes_fn=lambda data: {"indexers": data.failing},
+    ),
+)
+
+SONARR_SENSORS: tuple[HaarrSensorEntityDescription, ...] = (
+    HaarrSensorEntityDescription(
+        key="upcoming_series",
+        translation_key="upcoming_series",
+        coordinator="calendar",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: len(data.series),
+        attributes_fn=lambda data: {"series": data.series},
+    ),
+    HaarrSensorEntityDescription(
+        key="upcoming_episodes",
+        translation_key="upcoming_episodes",
+        coordinator="calendar",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.upcoming_episodes,
+    ),
+    HaarrSensorEntityDescription(
+        key="wanted",
+        translation_key="wanted",
+        coordinator="library",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.wanted_total,
+        attributes_fn=lambda data: {"series": data.wanted},
+    ),
+    HaarrSensorEntityDescription(
+        key="queue",
+        translation_key="queue",
+        coordinator="library",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.queue_total,
+        attributes_fn=lambda data: {"items": data.queue},
+    ),
+    HaarrSensorEntityDescription(
+        key="series",
+        translation_key="series",
+        coordinator="library",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.series_count,
     ),
 )
 
 APP_SENSORS: dict[AppType, tuple[HaarrSensorEntityDescription, ...]] = {
     AppType.PROWLARR: PROWLARR_SENSORS,
+    AppType.SONARR: SONARR_SENSORS,
 }
 
 
@@ -106,4 +148,12 @@ class HaarrSensor(HaarrEntity[HaarrCoordinator], SensorEntity):
         """Return the attributes."""
         if self.entity_description.attributes_fn is None:
             return None
-        return self.entity_description.attributes_fn(self.coordinator.data)
+        max_items = int(
+            self.coordinator.config_entry.options.get(CONF_MAX_ITEMS, DEFAULT_MAX_ITEMS)
+        )
+        return {
+            key: value[:max_items] if isinstance(value, list) else value
+            for key, value in self.entity_description.attributes_fn(
+                self.coordinator.data
+            ).items()
+        }

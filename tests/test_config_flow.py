@@ -15,7 +15,14 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.haarr.const import CONF_APP_TYPE, CONF_STATUS_INTERVAL, DOMAIN
 
-from .conftest import API_KEY, SONARR_URL, URLS, entry_data, load_fixture, mock_status
+from .conftest import (
+    API_KEY,
+    SONARR_URL,
+    URLS,
+    entry_data,
+    load_fixture,
+    mock_sonarr,
+)
 
 USER_INPUT = {
     CONF_APP_TYPE: "sonarr",
@@ -28,7 +35,7 @@ USER_INPUT = {
 async def test_user_flow(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -79,7 +86,7 @@ async def test_user_flow_errors(
 
     # The user can fix the problem and finish.
     aioclient_mock.clear_requests()
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], USER_INPUT
     )
@@ -92,7 +99,7 @@ async def test_already_configured(
     make_entry: Callable[..., MockConfigEntry],
 ) -> None:
     make_entry("sonarr").add_to_hass(hass)
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -120,7 +127,7 @@ async def test_reauth(
     assert result["errors"] == {"base": "invalid_auth"}
 
     aioclient_mock.clear_requests()
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"api_key": "new-key"}
     )
@@ -141,7 +148,7 @@ async def test_reconfigure(
         f"{new_url}/api/v3/system/status", json=load_fixture("sonarr_status.json")
     )
     aioclient_mock.get(f"{new_url}/api/v3/health", json=[])
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
 
     result = await entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
@@ -195,7 +202,7 @@ async def test_options_flow(
 ) -> None:
     entry = make_entry("sonarr")
     entry.add_to_hass(hass)
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 

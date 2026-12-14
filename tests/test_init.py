@@ -27,7 +27,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.haarr.const import DOMAIN
 
-from .conftest import API_KEY, URLS, mock_prowlarr, mock_status
+from .conftest import API_KEY, URLS, mock_prowlarr, mock_sonarr
 
 
 async def test_setup_component(hass: HomeAssistant) -> None:
@@ -90,13 +90,13 @@ async def test_health_recovers(
 ) -> None:
     entry = make_entry("sonarr")
     entry.add_to_hass(hass)
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert len(issue_registry.issues) == 1
 
     aioclient_mock.clear_requests()
-    mock_status(aioclient_mock, "sonarr", health=[])
+    mock_sonarr(aioclient_mock, health=[])
     freezer.tick(901)
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -152,7 +152,7 @@ async def test_diagnostics(
 ) -> None:
     entry = make_entry("sonarr")
     entry.add_to_hass(hass)
-    mock_status(aioclient_mock, "sonarr")
+    mock_sonarr(aioclient_mock)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 

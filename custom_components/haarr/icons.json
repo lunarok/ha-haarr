@@ -1,21 +1,68 @@
 {
   "entity": {
     "binary_sensor": {
-      "health": { "default": "mdi:heart-pulse" }
+      "health": {
+        "default": "mdi:heart-pulse"
+      }
     },
     "button": {
-      "refresh": { "default": "mdi:refresh" },
-      "test_all_indexers": { "default": "mdi:test-tube" },
-      "sync_applications": { "default": "mdi:sync" }
+      "refresh": {
+        "default": "mdi:refresh"
+      },
+      "test_all_indexers": {
+        "default": "mdi:test-tube"
+      },
+      "sync_applications": {
+        "default": "mdi:sync"
+      },
+      "search_missing": {
+        "default": "mdi:magnify"
+      },
+      "rss_sync": {
+        "default": "mdi:rss"
+      }
     },
     "sensor": {
-      "version": { "default": "mdi:information-outline" },
-      "unadded_indexers": { "default": "mdi:magnify-plus-outline" },
-      "active_indexers": { "default": "mdi:database-search" },
-      "failing_indexers": { "default": "mdi:database-alert" }
+      "version": {
+        "default": "mdi:information-outline"
+      },
+      "unadded_indexers": {
+        "default": "mdi:magnify-plus-outline"
+      },
+      "active_indexers": {
+        "default": "mdi:database-search"
+      },
+      "failing_indexers": {
+        "default": "mdi:database-alert"
+      },
+      "upcoming_series": {
+        "default": "mdi:television-classic"
+      },
+      "upcoming_episodes": {
+        "default": "mdi:calendar-clock"
+      },
+      "wanted": {
+        "default": "mdi:television-off"
+      },
+      "queue": {
+        "default": "mdi:download"
+      },
+      "series": {
+        "default": "mdi:television"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "default": "mdi:calendar"
+      }
     }
   },
   "services": {
-    "get_unadded_indexers": { "service": "mdi:magnify-plus-outline" }
+    "get_unadded_indexers": {
+      "service": "mdi:magnify-plus-outline"
+    },
+    "get_upcoming": {
+      "service": "mdi:calendar-clock"
+    }
   }
 }

@@ -1,0 +1,237 @@
+"""Sonarr: upcoming series, wanted episodes, queue, series and calendar."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any
+
+from homeassistant.util import dt as dt_util
+
+from .api import SonarrClient
+from .const import (
+    CONF_HORIZON_DAYS,
+    CONF_MAX_ITEMS,
+    CONF_UPCOMING_DAYS,
+    DEFAULT_HORIZON_DAYS,
+    DEFAULT_MAX_ITEMS,
+    DEFAULT_UPCOMING_DAYS,
+)
+from .coordinator import HaarrCoordinator
+
+# Missing episodes read to group them by series.
+WANTED_PAGE_SIZE = 250
+DEFAULT_RUNTIME = 30  # minutes, when the series does not say
+
+
+def episode_code(season: Any, number: Any) -> str:
+    """Return ``S01E02``."""
+    try:
+        return f"S{int(season):02d}E{int(number):02d}"
+    except TypeError, ValueError:
+        return ""
+
+
+@dataclass(frozen=True, slots=True)
+class Episode:
+    """An episode, as used by the sensors, the calendar and the actions."""
+
+    series: str
+    series_id: int | None
+    code: str
+    title: str
+    air_date: datetime | None
+    runtime: int
+    has_file: bool
+    overview: str
+
+    @classmethod
+    def from_api(cls, item: dict[str, Any]) -> Episode:
+        """Build an episode from a Sonarr episode resource."""
+        series = item.get("series") or {}
+        air = item.get("airDateUtc")
+        return cls(
+            series=str(series.get("title") or item.get("seriesTitle") or "?"),
+            series_id=item.get("seriesId"),
+            code=episode_code(item.get("seasonNumber"), item.get("episodeNumber")),
+            title=str(item.get("title") or ""),
+            air_date=dt_util.parse_datetime(air) if isinstance(air, str) else None,
+            runtime=int(series.get("runtime") or DEFAULT_RUNTIME),
+            has_file=bool(item.get("hasFile")),
+            overview=str(item.get("overview") or ""),
+        )
+
+    @property
+    def label(self) -> str:
+        """Return ``Series S01E02``."""
+        return f"{self.series} {self.code}".strip()
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the episode for an attribute or an action response."""
+        return {
+            "series": self.series,
+            "episode": self.code,
+            "title": self.title,
+            "air_date": self.air_date.isoformat() if self.air_date else None,
+            "has_file": self.has_file,
+        }
+
+
+def parse_episodes(items: list[dict[str, Any]]) -> list[Episode]:
+    """Parse and sort episodes by air date."""
+    episodes = [Episode.from_api(item) for item in items]
+    episodes.sort(key=lambda ep: (ep.air_date is None, ep.air_date or dt_util.utcnow()))
+    return episodes
+
+
+def upcoming_series(episodes: list[Episode]) -> list[dict[str, Any]]:
+    """Group episodes by series: next episode, its local date, episode count.
+
+    Sorted by the date of the next episode, as the former template did.
+    """
+    grouped: dict[str, dict[str, Any]] = {}
+    for episode in episodes:
+        entry = grouped.get(episode.series)
+        if entry is None:
+            local = dt_util.as_local(episode.air_date) if episode.air_date else None
+            grouped[episode.series] = {
+                "series": episode.series,
+                "next_episode": episode.code,
+                "title": episode.title,
+                "date": local.date().isoformat() if local else None,
+                "episodes": 1,
+            }
+        else:
+            entry["episodes"] += 1
+    return list(grouped.values())
+
+
+def wanted_by_series(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Group missing episodes by series, in air date order."""
+    grouped: dict[str, dict[str, Any]] = {}
+    for episode in parse_episodes(records):
+        entry = grouped.setdefault(
+            episode.series, {"series": episode.series, "missing": 0, "episodes": []}
+        )
+        entry["missing"] += 1
+        entry["episodes"].append(episode.code)
+    return list(grouped.values())
+
+
+def _queue_item(record: dict[str, Any]) -> dict[str, Any]:
+    size = record.get("size") or 0
+    left = record.get("sizeleft") or 0
+    progress = round((size - left) / size * 100, 1) if size else 0.0
+    episode = record.get("episode") or {}
+    series = record.get("series") or {}
+    return {
+        "series": series.get("title"),
+        "episode": episode_code(
+            episode.get("seasonNumber"), episode.get("episodeNumber")
+        ),
+        "title": record.get("title"),
+        "progress": progress,
+        "time_left": record.get("timeleft"),
+        "estimated_completion": record.get("estimatedCompletionTime"),
+        "status": record.get("trackedDownloadState") or record.get("status"),
+    }
+
+
+@dataclass(slots=True)
+class LibraryData:
+    """Wanted episodes, queue and series count."""
+
+    wanted_total: int = 0
+    wanted: list[dict[str, Any]] = field(default_factory=list)
+    queue_total: int = 0
+    queue: list[dict[str, Any]] = field(default_factory=list)
+    series_count: int = 0
+
+
+class LibraryCoordinator(HaarrCoordinator[LibraryData]):
+    """Read the wanted episodes, the queue and the series (15 min)."""
+
+    client: SonarrClient
+
+    async def _async_fetch(self) -> LibraryData:
+        max_items = int(
+            self.config_entry.options.get(CONF_MAX_ITEMS, DEFAULT_MAX_ITEMS)
+        )
+        wanted, queue, series = await asyncio.gather(
+            self.client.async_get_wanted_missing(WANTED_PAGE_SIZE),
+            self.client.async_get_queue(max_items),
+            self.client.async_get_series(),
+        )
+        records = [r for r in queue.get("records") or [] if isinstance(r, dict)]
+        return LibraryData(
+            wanted_total=int(wanted.get("totalRecords") or 0),
+            wanted=wanted_by_series(
+                [r for r in wanted.get("records") or [] if isinstance(r, dict)]
+            ),
+            queue_total=int(queue.get("totalRecords") or len(records)),
+            queue=[_queue_item(record) for record in records],
+            series_count=len(series),
+        )
+
+
+@dataclass(slots=True)
+class CalendarData:
+    """Episodes airing from now to the horizon."""
+
+    episodes: list[Episode] = field(default_factory=list)
+    upcoming_days: int = DEFAULT_UPCOMING_DAYS
+
+    @property
+    def future_episodes(self) -> list[Episode]:
+        """Return the episodes not finished airing yet."""
+        now = dt_util.utcnow()
+        return [
+            ep
+            for ep in self.episodes
+            if ep.air_date and ep.air_date + timedelta(minutes=ep.runtime) > now
+        ]
+
+    @property
+    def series(self) -> list[dict[str, Any]]:
+        """Return the upcoming series."""
+        return upcoming_series(self.future_episodes)
+
+    @property
+    def upcoming_episodes(self) -> int:
+        """Return the episodes airing from today to the end of the period."""
+        start = dt_util.start_of_local_day()
+        end = start + timedelta(days=self.upcoming_days)
+        return sum(
+            1 for ep in self.episodes if ep.air_date and start <= ep.air_date < end
+        )
+
+    def as_diagnostics(self) -> dict[str, Any]:
+        """Return the data for the diagnostics."""
+        return {
+            "upcoming_days": self.upcoming_days,
+            "episodes": [episode.as_dict() for episode in self.episodes],
+        }
+
+
+async def async_fetch_episodes(
+    client: SonarrClient, start: datetime, end: datetime
+) -> list[Episode]:
+    """Read the calendar between two instants."""
+    return parse_episodes(await client.async_get_calendar(start, end))
+
+
+class CalendarCoordinator(HaarrCoordinator[CalendarData]):
+    """Read the calendar from the start of today to the horizon (hourly)."""
+
+    client: SonarrClient
+
+    async def _async_fetch(self) -> CalendarData:
+        options = self.config_entry.options
+        horizon = int(options.get(CONF_HORIZON_DAYS, DEFAULT_HORIZON_DAYS))
+        upcoming_days = int(options.get(CONF_UPCOMING_DAYS, DEFAULT_UPCOMING_DAYS))
+        start = dt_util.start_of_local_day()
+        episodes = await async_fetch_episodes(
+            self.client, start, dt_util.now() + timedelta(days=horizon)
+        )
+        return CalendarData(episodes=episodes, upcoming_days=upcoming_days)

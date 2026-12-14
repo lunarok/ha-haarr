@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -14,23 +15,29 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from .api import ArrError, ProwlarrClient
+from .api import ArrError, ProwlarrClient, SonarrClient
 from .const import (
     CONF_EXCLUDE_ADULT,
+    CONF_HORIZON_DAYS,
     CONF_INCLUDE_SEMI_PRIVATE,
     CONF_LANGUAGES,
+    DEFAULT_HORIZON_DAYS,
     DOMAIN,
     AppType,
 )
 from .prowlarr import UnaddedFilter, async_fetch_unadded
+from .sonarr import async_fetch_episodes, upcoming_series
 
 if TYPE_CHECKING:
     from . import HaarrConfigEntry
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 SERVICE_GET_UNADDED_INDEXERS = "get_unadded_indexers"
+SERVICE_GET_UPCOMING = "get_upcoming"
+ATTR_DAYS = "days"
 
 GET_UNADDED_SCHEMA = vol.Schema(
     {
@@ -38,6 +45,13 @@ GET_UNADDED_SCHEMA = vol.Schema(
         vol.Optional(CONF_LANGUAGES): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(CONF_EXCLUDE_ADULT): cv.boolean,
         vol.Optional(CONF_INCLUDE_SEMI_PRIVATE): cv.boolean,
+    }
+)
+
+GET_UPCOMING_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        vol.Optional(ATTR_DAYS): vol.All(vol.Coerce(int), vol.Range(min=1, max=730)),
     }
 )
 
@@ -90,6 +104,28 @@ async def _get_unadded_indexers(call: ServiceCall) -> ServiceResponse:
     return {"count": len(indexers), "indexers": indexers}
 
 
+async def _get_upcoming(call: ServiceCall) -> ServiceResponse:
+    entry = get_entry(call.hass, call, AppType.SONARR)
+    days = call.data.get(
+        ATTR_DAYS, entry.options.get(CONF_HORIZON_DAYS, DEFAULT_HORIZON_DAYS)
+    )
+    client = entry.runtime_data.client
+    assert isinstance(client, SonarrClient)
+    now = dt_util.now()
+    try:
+        episodes = await async_fetch_episodes(
+            client, now, now + timedelta(days=int(days))
+        )
+    except ArrError as err:
+        raise action_failed(entry, err) from err
+    series = upcoming_series(episodes)
+    return {
+        "count": len(series),
+        "series": series,
+        "episodes": [episode.as_dict() for episode in episodes],
+    }
+
+
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register the actions of the integration."""
@@ -98,5 +134,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         SERVICE_GET_UNADDED_INDEXERS,
         _get_unadded_indexers,
         schema=GET_UNADDED_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_UPCOMING,
+        _get_upcoming,
+        schema=GET_UPCOMING_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )

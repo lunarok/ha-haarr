@@ -16,8 +16,10 @@ from homeassistant.helpers.typing import ConfigType
 from .api import CLIENTS, ArrClient
 from .const import (
     CONF_APP_TYPE,
+    CONF_CALENDAR_INTERVAL,
     CONF_STATUS_INTERVAL,
     CONF_UNADDED_INTERVAL,
+    DEFAULT_CALENDAR_INTERVAL,
     DEFAULT_STATUS_INTERVAL,
     DEFAULT_UNADDED_INTERVAL,
     DOMAIN,
@@ -27,10 +29,16 @@ from .coordinator import HaarrCoordinator, StatusCoordinator
 from .issues import async_delete_health_issues
 from .prowlarr import IndexersCoordinator, UnaddedIndexersCoordinator
 from .services import async_setup_services
+from .sonarr import CalendarCoordinator, LibraryCoordinator
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.CALENDAR,
+    Platform.SENSOR,
+]
 
 
 @dataclass(slots=True)
@@ -85,6 +93,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaarrConfigEntry) -> boo
         )
         coordinators["indexers"] = IndexersCoordinator(
             hass, entry, client, "indexers", status_interval
+        )
+    elif app_type is AppType.SONARR:
+        coordinators["library"] = LibraryCoordinator(
+            hass, entry, client, "library", status_interval
+        )
+        coordinators["calendar"] = CalendarCoordinator(
+            hass,
+            entry,
+            client,
+            "calendar",
+            timedelta(
+                minutes=entry.options.get(
+                    CONF_CALENDAR_INTERVAL, DEFAULT_CALENDAR_INTERVAL
+                )
+            ),
         )
     await asyncio.gather(
         *(c.async_config_entry_first_refresh() for c in coordinators.values())

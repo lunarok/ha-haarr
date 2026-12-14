@@ -1,0 +1,67 @@
+{
+  "page": 1,
+  "pageSize": 250,
+  "totalRecords": 4,
+  "records": [
+    {
+      "seriesId": 4,
+      "seasonNumber": 3,
+      "episodeNumber": 2,
+      "title": "",
+      "airDateUtc": "2026-10-23T13:00:00Z",
+      "hasFile": false,
+      "monitored": true,
+      "overview": "",
+      "series": {
+        "id": 4,
+        "title": "Old Series",
+        "runtime": 45
+      }
+    },
+    {
+      "seriesId": 4,
+      "seasonNumber": 3,
+      "episodeNumber": 1,
+      "title": "",
+      "airDateUtc": "2026-10-23T13:00:00Z",
+      "hasFile": false,
+      "monitored": true,
+      "overview": "",
+      "series": {
+        "id": 4,
+        "title": "Old Series",
+        "runtime": 45
+      }
+    },
+    {
+      "seriesId": 1,
+      "seasonNumber": 2,
+      "episodeNumber": 1,
+      "title": "",
+      "airDateUtc": "2026-12-02T02:00:00Z",
+      "hasFile": false,
+      "monitored": true,
+      "overview": "",
+      "series": {
+        "id": 1,
+        "title": "Example Show",
+        "runtime": 45
+      }
+    },
+    {
+      "seriesId": 1,
+      "seasonNumber": 2,
+      "episodeNumber": 2,
+      "title": "",
+      "airDateUtc": "2026-12-09T02:00:00Z",
+      "hasFile": false,
+      "monitored": true,
+      "overview": "",
+      "series": {
+        "id": 1,
+        "title": "Example Show",
+        "runtime": 45
+      }
+    }
+  ]
+}

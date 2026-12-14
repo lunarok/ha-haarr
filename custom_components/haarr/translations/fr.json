@@ -66,14 +66,22 @@
           "unadded_interval": "Rafraîchissement des indexeurs non ajoutés",
           "languages": "Langues",
           "exclude_adult": "Exclure les indexeurs adultes",
-          "include_semi_private": "Inclure les indexeurs semi-privés"
+          "include_semi_private": "Inclure les indexeurs semi-privés",
+          "calendar_interval": "Rafraîchissement du calendrier",
+          "horizon_days": "Horizon des séries à venir",
+          "upcoming_days": "Période des épisodes à venir",
+          "max_items": "Éléments gardés dans les listes"
         },
         "data_description": {
           "status_interval": "Minutes entre deux lectures de la version, des contrôles de santé et des indexeurs.",
           "unadded_interval": "Heures entre deux lectures des indexeurs publics non ajoutés (la liste complète des définitions est volumineuse).",
           "languages": "Garder les indexeurs dont la langue commence par l'un de ces codes. Laisser vide pour toutes les langues.",
           "exclude_adult": "Écarter les indexeurs qui ont une catégorie adulte (6000 à 6999).",
-          "include_semi_private": "Lister aussi les indexeurs semi-privés, pas seulement les publics."
+          "include_semi_private": "Lister aussi les indexeurs semi-privés, pas seulement les publics.",
+          "calendar_interval": "Minutes entre deux lectures du calendrier (séries et épisodes à venir).",
+          "horizon_days": "Jours à l'avance pour les séries à venir (183 = environ 6 mois).",
+          "upcoming_days": "Jours, à partir d'aujourd'hui, comptés par le capteur des épisodes à venir.",
+          "max_items": "Nombre maximal d'éléments dans chaque attribut de liste (séries à venir, recherchés, file d'attente...)."
         }
       }
     }
@@ -121,6 +129,17 @@
       },
       "sync_applications": {
         "name": "Synchroniser les applications"
+      },
+      "search_missing": {
+        "name": "Rechercher les manquants"
+      },
+      "rss_sync": {
+        "name": "Synchro RSS"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Épisodes"
       }
     },
     "sensor": {
@@ -129,6 +148,7 @@
       },
       "unadded_indexers": {
         "name": "Indexeurs publics non ajoutés",
+        "unit_of_measurement": "indexeurs",
         "state_attributes": {
           "indexers": {
             "name": "Indexeurs"
@@ -136,15 +156,52 @@
         }
       },
       "active_indexers": {
-        "name": "Indexeurs actifs"
+        "name": "Indexeurs actifs",
+        "unit_of_measurement": "indexeurs"
       },
       "failing_indexers": {
         "name": "Indexeurs en échec",
+        "unit_of_measurement": "indexeurs",
         "state_attributes": {
           "indexers": {
             "name": "Indexeurs"
           }
         }
+      },
+      "upcoming_series": {
+        "name": "Séries à venir",
+        "unit_of_measurement": "séries",
+        "state_attributes": {
+          "series": {
+            "name": "Séries"
+          }
+        }
+      },
+      "upcoming_episodes": {
+        "name": "Épisodes à venir",
+        "unit_of_measurement": "épisodes"
+      },
+      "wanted": {
+        "name": "Épisodes recherchés",
+        "unit_of_measurement": "épisodes",
+        "state_attributes": {
+          "series": {
+            "name": "Séries"
+          }
+        }
+      },
+      "queue": {
+        "name": "File d'attente",
+        "unit_of_measurement": "éléments",
+        "state_attributes": {
+          "items": {
+            "name": "Éléments"
+          }
+        }
+      },
+      "series": {
+        "name": "Séries",
+        "unit_of_measurement": "séries"
       }
     }
   },
@@ -174,6 +231,20 @@
         "include_semi_private": {
           "name": "Inclure les semi-privés",
           "description": "Lister aussi les indexeurs semi-privés."
+        }
+      }
+    },
+    "get_upcoming": {
+      "name": "Lire les épisodes à venir",
+      "description": "Lit le calendrier Sonarr tout de suite et renvoie les séries et épisodes à venir.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Sonarr",
+          "description": "L'application Sonarr à lire."
+        },
+        "days": {
+          "name": "Jours",
+          "description": "Nombre de jours à lire (par défaut : l'horizon des options)."
         }
       }
     }

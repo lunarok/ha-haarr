@@ -23,8 +23,15 @@ DEFAULT_LANGUAGES: Final = ["fr", "en"]
 CONF_EXCLUDE_ADULT: Final = "exclude_adult"
 CONF_INCLUDE_SEMI_PRIVATE: Final = "include_semi_private"
 
-# Most items kept in a list attribute (state attributes must stay small).
-MAX_ATTRIBUTE_ITEMS: Final = 100
+# Sonarr options.
+CONF_CALENDAR_INTERVAL: Final = "calendar_interval"
+DEFAULT_CALENDAR_INTERVAL: Final = 60  # minutes
+CONF_HORIZON_DAYS: Final = "horizon_days"
+DEFAULT_HORIZON_DAYS: Final = 183
+CONF_UPCOMING_DAYS: Final = "upcoming_days"
+DEFAULT_UPCOMING_DAYS: Final = 1
+CONF_MAX_ITEMS: Final = "max_items"
+DEFAULT_MAX_ITEMS: Final = 100
 
 
 class AppType(StrEnum):
