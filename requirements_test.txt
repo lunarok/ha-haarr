@@ -1,3 +1,6 @@
 # Pinned test stack. pytest-homeassistant-custom-component pins the
 # Home Assistant version the tests run against (here 2026.10.4).
 pytest-homeassistant-custom-component==0.13.375
+# Home Assistant's own constraints, so that its dependencies stay on the versions it ships with.
+# Keep the version in this address in step with the Home Assistant version above.
+-c https://raw.githubusercontent.com/home-assistant/core/2026.10.4/homeassistant/package_constraints.txt
