@@ -23,6 +23,7 @@ Readarr can be added later. It is not affiliated with the Servarr projects.
    `custom_components/haarr/manifest.json` (SemVer, above the latest `v*` tag) and fill
    in both the `## English` and `## Français` sections of the pull request template.
    Those sections become the GitHub release notes and the `CHANGELOG.md` entry.
+   Exception: Dependabot pull requests need neither, and merging one releases nothing.
 4. **Code and identifiers in English; user-facing text in English and French.**
    `strings.json`, `translations/en.json` and `translations/fr.json` must have exactly
    the same keys. Documentation exists in both languages (`README.md` /

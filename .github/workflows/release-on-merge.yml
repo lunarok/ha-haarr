@@ -1,8 +1,8 @@
 name: Release on merge
 
-# Every pull request merged into main becomes a release. A release created with
-# GITHUB_TOKEN does not trigger "on: release" workflows, so the release workflow
-# is called directly as a reusable workflow.
+# Every pull request merged into main becomes a release, except Dependabot's.
+# A release created with GITHUB_TOKEN does not trigger "on: release" workflows,
+# so the release workflow is called directly as a reusable workflow.
 
 on:
   pull_request:
@@ -19,7 +19,9 @@ concurrency:
 jobs:
   tag:
     name: Tag and create the release
-    if: github.event.pull_request.merged == true
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write

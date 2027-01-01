@@ -29,6 +29,10 @@ from custom_components.haarr.const import DOMAIN
 
 from .conftest import API_KEY, URLS, mock_prowlarr, mock_sonarr
 
+# The fixtures describe an indexer failing since that morning: a later date would
+# pass the 3-day threshold and open a second repair.
+NOW = "2026-12-14T12:00:00+00:00"
+
 
 async def test_setup_component(hass: HomeAssistant) -> None:
     assert await async_setup_component(hass, DOMAIN, {})
@@ -41,7 +45,9 @@ async def test_setup_unload_and_entities(
     entity_registry: er.EntityRegistry,
     device_registry: dr.DeviceRegistry,
     issue_registry: ir.IssueRegistry,
+    freezer: FrozenDateTimeFactory,
 ) -> None:
+    freezer.move_to(NOW)
     entry = make_entry("prowlarr")
     entry.add_to_hass(hass)
     mock_prowlarr(aioclient_mock)
@@ -93,6 +99,7 @@ async def test_health_recovers(
     issue_registry: ir.IssueRegistry,
     freezer: FrozenDateTimeFactory,
 ) -> None:
+    freezer.move_to(NOW)
     entry = make_entry("sonarr")
     entry.add_to_hass(hass)
     mock_sonarr(aioclient_mock)
